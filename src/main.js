@@ -8,7 +8,6 @@ import { MarketStatistics } from './components/MarketStatistics.js';
 import { TradingChart, initTradingChart } from './components/TradingChart.js';
 import { TradingSetup, initTradingSetup } from './components/TradingSetup.js';
 import { LogoStrip } from './components/LogoStrip.js';
-import { LoginPage, initLoginPage } from './components/LoginPage.js';
 import { KeyFeatures } from './components/KeyFeatures.js';
 import { WhyChooseUs } from './components/WhyChooseUs.js';
 import { UseCases, initUseCases } from './components/UseCases.js';
@@ -53,9 +52,7 @@ function renderApp() {
   const path = window.location.pathname;
 
   if (path === '/login') {
-    document.title = 'Sign In — GoPocket Terminal Zap';
-    root.innerHTML = LoginPage();
-    initLoginPage();
+    window.location.replace('https://zap.gopocket.in/');
     return;
   }
 

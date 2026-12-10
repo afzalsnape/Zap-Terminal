@@ -34,7 +34,7 @@ const PAGE_DATA = {
     description: 'Review the platform and understand the charges that apply to your account before you trade.',
     cards: [
       ['Explore', 'Review market information and discover the GoPocket trading workflow.', '/features'],
-      ['Trade', 'Use supported market tools and order workflows with your GoPocket account.', '/signup'],
+      ['Trade', 'Use supported market tools and order workflows with your GoPocket account.', 'https://zap.gopocket.in/'],
       ['Get support', 'Talk to our team about account access, products and applicable charges.', '/contact'],
     ],
     sectionTitle: 'Check the applicable tariff',
@@ -221,7 +221,7 @@ export function PublicSiteHeader(activePath = '/') {
         </details>
       </nav>
       <div class="reference-nav__actions">
-        <a href="/login" class="reference-nav__cart">Sign in</a>
+        <a href="https://zap.gopocket.in/" class="reference-nav__cart">Sign in</a>
         <a href="/contact" class="reference-nav__demo">Book a Demo</a>
       </div>
     </header>
@@ -298,7 +298,7 @@ function getPage(path) {
       title: 'This area requires account access',
       description: 'Sign in to your GoPocket account to continue.',
       cta: 'Sign in',
-      ctaHref: '/login',
+      ctaHref: 'https://zap.gopocket.in/',
     };
   }
   return {
@@ -393,7 +393,7 @@ export function AccountPage(path) {
           <p id="account-status" class="account-status" aria-live="polite"></p>
         </form>
         <div class="account-links">
-          ${!signup && !reset ? '<a href="/forgot-password">Forgot password?</a><a href="/signup">Create an account</a>' : '<a href="/login">Back to sign in</a>'}
+          ${!signup && !reset ? '<a href="https://zap.gopocket.in/">Forgot password?</a><a href="https://zap.gopocket.in/">Create an account</a>' : '<a href="https://zap.gopocket.in/">Back to sign in</a>'}
         </div>
         <p class="account-notice">Account actions are a visual prototype and are not connected to authentication services.</p>
       </div>
@@ -403,11 +403,10 @@ export function AccountPage(path) {
 
 export function initAccountPage() {
   const form = document.getElementById('account-form');
-  const status = document.getElementById('account-status');
-  if (!form || !status) return;
+  if (!form) return;
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    status.textContent = 'Authentication is not connected in this prototype. Contact hello@gopocket.in for account support.';
+    window.location.assign('https://zap.gopocket.in/');
   });
 }

@@ -41,8 +41,8 @@ export function TradingSetup() {
       </div>
 
       <div class="tsetup__actions">
-        <a href="/login" class="tsetup__btn tsetup__btn--buy">Buy</a>
-        <a href="/login" class="tsetup__btn tsetup__btn--sell">Sell</a>
+        <a href="https://zap.gopocket.in/" class="tsetup__btn tsetup__btn--buy">Buy</a>
+        <a href="https://zap.gopocket.in/" class="tsetup__btn tsetup__btn--sell">Sell</a>
       </div>
     </aside>
   `;

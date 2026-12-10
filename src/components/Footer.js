@@ -47,7 +47,7 @@ export function Footer() {
               <li><a href="https://www.gopocket.in/downloads" target="_blank" rel="noopener noreferrer">Downloads</a></li>
               <li><a href="https://www.gopocket.in/refer-and-earn" target="_blank" rel="noopener noreferrer">Refer &amp; Earn</a></li>
               <li><a href="https://www.gopocket.in/partner-with-us" target="_blank" rel="noopener noreferrer">Partner with Us</a></li>
-              <li><a href="https://www.gopocket.in/open-account" target="_blank" rel="noopener noreferrer">Open Account</a></li>
+              <li><a href="https://zap.gopocket.in/" target="_blank" rel="noopener noreferrer">Open Account</a></li>
             </ul>
           </div>
 

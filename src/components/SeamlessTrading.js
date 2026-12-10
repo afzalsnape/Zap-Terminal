@@ -90,7 +90,7 @@ export function SeamlessTrading() {
                 <div class="st-trade-val mono">₹1,023.80</div>
               </div>
 
-              <a href="/login" class="st-widget-btn">Review Order Setup</a>
+              <a href="https://zap.gopocket.in/" class="st-widget-btn">Review Order Setup</a>
             </div>
           </div>
 

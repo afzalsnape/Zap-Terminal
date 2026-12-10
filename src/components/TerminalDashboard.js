@@ -240,8 +240,8 @@ export function TerminalDashboard({ id = 'hero-terminal', showAssetHistory = fal
             </div>
           </div>
           <div class="td-action-row">
-            <button type="button" class="td-buy-btn">Buy</button>
-            <button type="button" class="td-sell-btn">Sell</button>
+            <a href="https://zap.gopocket.in/" class="td-buy-btn">Buy</a>
+            <a href="https://zap.gopocket.in/" class="td-sell-btn">Sell</a>
           </div>
 
           ${

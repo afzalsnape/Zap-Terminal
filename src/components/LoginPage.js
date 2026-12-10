@@ -26,8 +26,8 @@ export function LoginPage() {
           <p class="login-status mono" id="login-status" aria-live="polite"></p>
         </form>
         <div class="login-links">
-          <a href="/forgot-password">Forgot password?</a>
-          <a href="/signup">Create an account</a>
+          <a href="https://zap.gopocket.in/">Forgot password?</a>
+          <a href="https://zap.gopocket.in/">Create an account</a>
         </div>
       </div>
     </main>
@@ -36,11 +36,10 @@ export function LoginPage() {
 
 export function initLoginPage() {
   const form = document.getElementById('zap-login-form');
-  const status = document.getElementById('login-status');
-  if (!form || !status) return;
+  if (!form) return;
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    status.textContent = 'Authentication is not connected in this prototype. Contact hello@gopocket.in for account support.';
+    window.location.assign('https://zap.gopocket.in/');
   });
 }

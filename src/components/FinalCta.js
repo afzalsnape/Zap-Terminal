@@ -27,7 +27,7 @@ export function FinalCta() {
             <p class="section-sub cta-sub">
               Explore market information, charts and order workflows in one focused workspace.
             </p>
-            <a href="/login" class="cta-btn">Explore Terminal Zap</a>
+            <a href="https://zap.gopocket.in/" class="cta-btn">Explore Terminal Zap</a>
           </div>
         </div>
       </div>

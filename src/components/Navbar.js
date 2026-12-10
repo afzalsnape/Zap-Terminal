@@ -16,7 +16,7 @@ export function Navbar() {
         </nav>
 
         <div class="navbar__actions">
-          <a href="https://zap.gopocket.in/login" class="navbar__cta">Launch Terminal</a>
+          <a href="https://zap.gopocket.in/" class="navbar__cta">Launch Terminal</a>
           <button
             type="button"
             class="navbar__toggle"
@@ -39,7 +39,7 @@ export function Navbar() {
         <a href="#why-zap" class="navbar__mobile-link">Why Zap</a>
         <a href="#use-cases" class="navbar__mobile-link">Use Cases</a>
         <a href="#compare" class="navbar__mobile-link">Compare</a>
-        <a href="https://zap.gopocket.in/login" class="navbar__cta navbar__mobile-cta">Launch Terminal</a>
+        <a href="https://zap.gopocket.in/" class="navbar__cta navbar__mobile-cta">Launch Terminal</a>
       </div>
     </header>
   `;

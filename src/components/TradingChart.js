@@ -96,19 +96,12 @@ export function initTradingChart() {
     canvas.width = w * dpr;
     canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
 
     const axisRightW = 58;
     const axisBottomH = 24;
     const plotW = w - axisRightW;
     const plotH = h - axisBottomH;
-
-    // Background
-    ctx.fillStyle = '#050507';
-    ctx.fillRect(0, 0, w, h);
-
-    // Price axis background
-    ctx.fillStyle = '#08070c';
-    ctx.fillRect(plotW, 0, axisRightW, plotH);
 
     // Compute min/max
     let minP = Infinity;
@@ -124,7 +117,7 @@ export function initTradingChart() {
     const yFor = (p) => 12 + ((maxP - p) / (maxP - minP)) * (plotH - 46);
 
     // Grid lines
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
     ctx.lineWidth = 1;
     const hRows = 5;
     for (let r = 0; r <= hRows; r++) {

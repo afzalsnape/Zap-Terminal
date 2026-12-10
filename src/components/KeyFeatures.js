@@ -162,7 +162,7 @@ export function KeyFeatures() {
                 <div class="kf-tool-center"><span class="mono">Z</span></div>
               </div>
               <div class="kf-glance-wrap">
-                <a href="/login" class="kf-glance-btn">
+                <a href="https://zap.gopocket.in/" class="kf-glance-btn">
                   <span>Explore Terminal</span>
                   <span aria-hidden="true">⚡</span>
                 </a>

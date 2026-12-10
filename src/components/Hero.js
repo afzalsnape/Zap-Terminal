@@ -35,7 +35,7 @@ export function Hero() {
             Trade NSE, BSE and MCX from a single fast terminal, with charts, live depth and orders on one screen.
           </p>
           <div class="hero__cta-row">
-            <a href="https://zap.gopocket.in/login" class="btn-primary">Start Trading Now</a>
+            <a href="https://zap.gopocket.in/" class="btn-primary">Start Trading Now</a>
             <a href="#features" class="btn-outline">Explore Features</a>
           </div>
         </div>
