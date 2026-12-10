@@ -1,0 +1,124 @@
+.navbar-wrap {
+  position: fixed;
+  top: 22px;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.navbar-pill {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 780px;
+  height: 54px;
+  padding: 0 10px 0 18px;
+  border-radius: 14px;
+  background: rgba(14, 12, 20, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.navbar__links {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+
+.navbar__link {
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--muted);
+  transition: color 0.2s ease;
+}
+
+.navbar__link:hover {
+  color: #ffffff;
+}
+
+.navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.navbar__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 16px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #09090b;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: transform 0.2s var(--ease-out), background-color 0.2s ease;
+}
+
+.navbar__cta:hover {
+  transform: translateY(-1px);
+  background: #f4f4f5;
+}
+
+.navbar__toggle {
+  display: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+
+.navbar__mobile {
+  pointer-events: auto;
+  margin-top: 8px;
+  width: 100%;
+  max-width: 780px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px 20px;
+  border: 1px solid var(--line);
+  background: rgba(10, 8, 16, 0.96);
+  backdrop-filter: blur(18px);
+}
+
+.navbar__mobile[hidden] {
+  display: none;
+}
+
+.navbar__mobile-link {
+  padding: 6px 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.navbar__mobile-cta {
+  margin-top: 6px;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .navbar__links,
+  .navbar-pill .navbar__cta {
+    display: none;
+  }
+
+  .navbar__toggle {
+    display: inline-flex;
+  }
+}

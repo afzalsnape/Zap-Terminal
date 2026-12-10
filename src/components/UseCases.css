@@ -1,0 +1,123 @@
+.uc-section {
+  position: relative;
+  padding: var(--section-py) 0;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.uc-grid {
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  gap: 56px;
+  align-items: center;
+}
+
+.uc-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 30px;
+}
+
+.uc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.uc-item {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  border: 1px solid transparent;
+  background: transparent;
+  transition: background-color 0.25s var(--ease-out), border-color 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+}
+
+.uc-item:hover:not(.is-active) {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.uc-item.is-active {
+  background-color: var(--tint-1);
+  border-color: rgba(var(--brand-rgb), 0.42);
+  box-shadow: 0 0 34px rgba(var(--brand-rgb), 0.14);
+}
+
+.uc-item__num {
+  font-size: 12px;
+  color: #5e5d6b;
+  padding-top: 4px;
+  flex-shrink: 0;
+  transition: color 0.25s ease;
+}
+
+.uc-item.is-active .uc-item__num {
+  color: var(--brand-light);
+}
+
+.uc-item__content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.uc-item__title {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.uc-item__desc {
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* Right Bleed Dashboard */
+.uc-right {
+  position: relative;
+  min-width: 0;
+}
+
+.uc-dashboard-frame {
+  width: 920px;
+  max-width: none;
+  border-radius: 16px;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(var(--brand-rgb), 0.6) 0%, rgba(184, 146, 255, 0.2) 35%, rgba(255, 255, 255, 0.06) 100%);
+  box-shadow: -20px -10px 60px rgba(var(--brand-rgb), 0.14);
+  transition: transform 0.35s var(--ease-out), opacity 0.35s var(--ease-out);
+}
+
+.uc-dashboard-frame.is-switching {
+  animation: ucSwitchPulse 0.35s var(--ease-out);
+}
+
+@keyframes ucSwitchPulse {
+  0% {
+    opacity: 0.72;
+    transform: translateX(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 1024px) {
+  .uc-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .uc-dashboard-frame {
+    width: 100%;
+  }
+}

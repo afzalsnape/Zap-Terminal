@@ -1,0 +1,59 @@
+/* ==========================================================================
+   GoPocket Terminal Zap — Centralized Design Tokens
+   Extracted from https://www.gopocket.in/ & gopocket-logo.svg
+   ========================================================================== */
+
+:root {
+  /* GoPocket Brand Palette */
+  --brand: #6b1aff;
+  --brand-2: #753ed7;
+  --brand-light: #b892ff;
+  --brand-rgb: 107, 26, 255;
+
+  --tint-1: #0c051c;
+  --tint-2: #160936;
+  --tint-3: #241059;
+
+  --bg: #000000;
+  --card: #0a0a0c;
+  --line: rgba(255, 255, 255, 0.08);
+  --muted: #8b8d98;
+
+  /* Semantic Aliases */
+  --bg-page: var(--bg);
+  --bg-card: var(--card);
+  --text-primary: #ffffff;
+  --text-secondary: #d4d3dc;
+  --text-muted: var(--muted);
+
+  /* Conventional Market Up/Down (Financial Chart Indicators Only) */
+  --market-up: #22c55e;
+  --market-down: #ef4444;
+
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Type Scale */
+  --text-h1: clamp(2.35rem, 4.4vw, 3.75rem);     /* 48-60px */
+  --text-h2: clamp(1.9rem, 3.2vw, 2.625rem);     /* 36-42px */
+  --text-card-title: 1.125rem;                   /* 17-20px */
+  --text-body: 0.9375rem;                        /* 14-15px */
+  --text-sm: 0.875rem;                           /* 14px */
+  --text-xs: 0.75rem;                            /* 11-13px */
+
+  /* Radii */
+  --radius-badge: 8px;
+  --radius-btn: 10px;
+  --radius-card: 22px;
+  --radius-card-lg: 28px;
+  --radius-card-xl: 30px;
+
+  /* Layout */
+  --max-width: 1280px;
+  --section-py: 100px;
+  --nav-height: 72px;
+
+  /* Transitions */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}

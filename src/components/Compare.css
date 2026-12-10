@@ -1,0 +1,108 @@
+.cmp-section {
+  position: relative;
+  padding: var(--section-py) 0;
+  background: var(--bg);
+}
+
+.cmp-header {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 48px;
+}
+
+.cmp-table-wrap {
+  position: relative;
+  max-width: 980px;
+  margin: 0 auto;
+  border-radius: 22px;
+  background: #08060e;
+  border: 1px solid var(--line);
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cmp-top-glow {
+  position: absolute;
+  top: 0;
+  left: 30%;
+  width: 35%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--brand-light), transparent);
+  box-shadow: 0 0 28px 6px rgba(var(--brand-rgb), 0.52);
+  pointer-events: none;
+}
+
+.cmp-table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.cmp-th {
+  padding: 24px 26px;
+  font-size: 15px;
+  font-weight: 500;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(var(--brand-rgb), 0.16) 0%, rgba(12, 5, 28, 0.45) 100%);
+}
+
+.cmp-th--feature {
+  color: var(--muted);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cmp-th--zap {
+  text-align: center;
+  border-left: 1px solid rgba(var(--brand-rgb), 0.28);
+  border-right: 1px solid rgba(var(--brand-rgb), 0.28);
+  background: linear-gradient(180deg, rgba(var(--brand-rgb), 0.24) 0%, rgba(22, 9, 54, 0.55) 100%);
+}
+
+.cmp-th--others {
+  text-align: center;
+  color: var(--text-primary);
+}
+
+.cmp-brand-head {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cmp-td {
+  padding: 24px 26px;
+  font-size: 14px;
+  line-height: 1.5;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  vertical-align: middle;
+}
+
+.cmp-table tbody tr:last-child .cmp-td {
+  border-bottom: none;
+}
+
+.cmp-td--label {
+  width: 28%;
+  color: var(--brand-light);
+  font-weight: 500;
+}
+
+.cmp-td--zap {
+  width: 38%;
+  color: #ffffff;
+  border-left: 1px solid rgba(var(--brand-rgb), 0.24);
+  border-right: 1px solid rgba(var(--brand-rgb), 0.24);
+  background: rgba(var(--brand-rgb), 0.05);
+}
+
+.cmp-td--others {
+  width: 34%;
+  color: var(--muted);
+}
