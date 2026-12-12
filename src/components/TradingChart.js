@@ -1,247 +1,640 @@
-import { ChartToolbar } from './ChartToolbar.js';
+/* ============================================================================
+ * GoPocket Terminal Zap — Simple Hero Chart (TradingView Lightweight Charts)
+ * Uses TradingView Lightweight Charts (Apache-2.0, see src/vendor/lightweight-charts.LICENSE)
+ * Hero mode: live candles + live market data only (no indicators, drawings, replay, backtest).
+ * ========================================================================== */
 
-const TIMEFRAMES = ['1D', '5D', '1M', '6M', '1Y', 'ALL'];
+import { createChart, CrosshairMode, PriceScaleMode } from 'lightweight-charts';
+import {
+  feed,
+  SYMBOLS,
+  CHART_SYMBOLS,
+  TIMEFRAMES,
+  TIMEFRAME_MINUTES,
+  RANGES,
+  RANGE_VISIBLE,
+} from '../feed/DataFeed.js';
 
-// Realistic SBIN-EQ OHLC sample/demonstration series:
-// early downward movement followed by recovery and fluctuating consolidation toward the right
-function buildRealisticCandles(count = 72) {
-  const candles = [];
-  let price = 1024.5;
+const priceFmt = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt = (v) => (Number.isFinite(v) ? priceFmt.format(v) : '—');
+const IST_OFFSET_SEC = 5 * 3600 + 30 * 60;
 
-  for (let i = 0; i < count; i++) {
-    let bias = 0;
-    if (i < 22) {
-      // Early downward movement
-      bias = -0.68;
-    } else if (i < 42) {
-      // Bottoming & recovery
-      bias = 0.52;
-    } else {
-      // Fluctuating movement toward the right
-      bias = Math.sin(i * 0.45) * 0.65;
-    }
+const CHART_TYPES = [
+  { value: 'candles', label: 'Candles' },
+  { value: 'hollow', label: 'Hollow' },
+  { value: 'bars', label: 'Bars' },
+  { value: 'line', label: 'Line' },
+  { value: 'area', label: 'Area' },
+  { value: 'heikin', label: 'Heikin Ashi' },
+];
 
-    const noise = Math.sin(i * 1.9) * 1.15 + Math.cos(i * 3.1) * 0.85;
-    const open = price;
-    const close = Math.max(1002.5, Math.min(1029.5, open + bias + noise));
-    const spread = Math.abs(close - open);
-    const wickUp = 0.4 + ((i * 17) % 10) * 0.22 + spread * 0.25;
-    const wickDown = 0.4 + ((i * 23) % 10) * 0.22 + spread * 0.25;
-    const high = Math.max(open, close) + wickUp;
-    const low = Math.min(open, close) - wickDown;
-    const vol = 18 + ((i * 29) % 76);
+const EXCHANGES = ['ALL', 'NSE', 'BSE', 'MCX'];
 
-    candles.push({ open, close, high, low, vol });
-    price = close;
+function formatIstCrosshair(timeSec) {
+  const d = new Date((timeSec + IST_OFFSET_SEC) * 1000);
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const day = days[d.getUTCDay()];
+  const date = String(d.getUTCDate()).padStart(2, '0');
+  const mon = months[d.getUTCMonth()];
+  const yr = String(d.getUTCFullYear()).slice(-2);
+  const hh = String(d.getUTCHours()).padStart(2, '0');
+  const mm = String(d.getUTCMinutes()).padStart(2, '0');
+  return `${day} ${date} ${mon} '${yr} ${hh}:${mm}`;
+}
+
+function formatIstAxis(timeSec) {
+  const d = new Date((timeSec + IST_OFFSET_SEC) * 1000);
+  const hh = d.getUTCHours();
+  const mm = d.getUTCMinutes();
+  if (hh === 9 && mm <= 20) {
+    return String(d.getUTCDate());
   }
-  return candles;
+  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+}
+
+function toHeikinAshi(bars) {
+  const out = [];
+  let prevOpen = bars[0]?.open ?? 0;
+  let prevClose = bars[0]?.close ?? 0;
+  for (let i = 0; i < bars.length; i++) {
+    const b = bars[i];
+    const haClose = (b.open + b.high + b.low + b.close) / 4;
+    const haOpen = i === 0 ? (b.open + b.close) / 2 : (prevOpen + prevClose) / 2;
+    const haHigh = Math.max(b.high, haOpen, haClose);
+    const haLow = Math.min(b.low, haOpen, haClose);
+    out.push({ time: b.time, open: haOpen, high: haHigh, low: haLow, close: haClose });
+    prevOpen = haOpen;
+    prevClose = haClose;
+  }
+  return out;
 }
 
 export function TradingChart() {
   return `
-    <div class="tchart">
-      <div class="tchart__header">
-        <div class="tchart__title-group">
-          <span class="tchart__icon" aria-hidden="true">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
-          </span>
-          <span class="tchart__symbol mono">SBIN-EQ</span>
-          <span class="tchart__exch mono">NSE</span>
-          <span class="tchart__sample mono">Demo Feed</span>
+    <div class="lwc-wrap" id="lwc-root">
+      <!-- Chart Toolbar -->
+      <div class="lwc-toolbar" role="toolbar" aria-label="Chart toolbar">
+        <div class="lwc-toolbar__left">
+          <div class="lwc-dd-wrap">
+            <button type="button" class="lwc-sym-btn" id="lwc-sym-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Select symbol">
+              <span class="lwc-sym-badge" id="lwc-sym-badge">N</span>
+              <span id="lwc-sym-label">NIFTY</span>
+              <span aria-hidden="true">▾</span>
+            </button>
+            <div class="lwc-popover" id="lwc-sym-menu" hidden>
+              <input type="search" class="lwc-search" id="lwc-sym-search" placeholder="Search symbol..." aria-label="Search symbols" />
+              <div class="lwc-sym-list" id="lwc-sym-list" role="listbox"></div>
+            </div>
+          </div>
+
+          <button type="button" class="lwc-icon-btn" data-locked-feature="Compare" title="Compare" aria-label="Compare symbols">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+          </button>
+
+          <select class="lwc-select mono" id="lwc-tf-select" aria-label="Timeframe">
+            ${TIMEFRAMES.map((tf) => `<option value="${tf}" ${tf === '5m' ? 'selected' : ''}>${tf}</option>`).join('')}
+          </select>
+
+          <select class="lwc-select" id="lwc-type-select" aria-label="Chart type">
+            ${CHART_TYPES.map((t) => `<option value="${t.value}">${t.label}</option>`).join('')}
+          </select>
+
+          <button type="button" class="lwc-tool-btn" data-locked-feature="Indicators" aria-label="Indicators">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-8"/></svg>
+            <span>Indicators</span>
+          </button>
+
+          <button type="button" class="lwc-tool-btn" data-locked-feature="Tools" aria-label="Tools">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>Tools</span>
+          </button>
         </div>
 
-        <div class="tchart__controls">
-          <div class="tchart__timeframes mono" role="group" aria-label="Chart Timeframe">
-            ${TIMEFRAMES.map(
-              (tf) =>
-                `<button type="button" class="tchart__tf ${tf === 'ALL' ? 'is-active' : ''}" data-tf="${tf}">${tf}</button>`
-            ).join('')}
-          </div>
-          <div class="tchart__actions" aria-hidden="true">
-            <span>⌖</span>
-            <span>◫</span>
-            <span>⛶</span>
-            <span>⚙</span>
-          </div>
+        <div class="lwc-toolbar__right">
+          <button type="button" class="lwc-icon-btn" aria-label="Chart layout" title="Layout">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+          </button>
+          <select class="lwc-select" id="lwc-exch-select" aria-label="Filter by exchange">
+            ${EXCHANGES.map((ex) => `<option value="${ex}" ${ex === 'NSE' ? 'selected' : ''}>${ex === 'ALL' ? 'All Exch' : ex}</option>`).join('')}
+          </select>
         </div>
       </div>
 
-      <div class="tchart__body">
-        ${ChartToolbar()}
-        <div class="tchart__canvas-area" id="tchart-canvas-area">
-          <canvas id="sbin-candlestick-canvas" class="tchart__canvas"></canvas>
+      <!-- Chart Canvas Container -->
+      <div class="lwc-stage" id="lwc-stage">
+        <!-- Header OHLC strip inside chart -->
+        <div class="lwc-ohlc-bar">
+          <span class="lwc-ohlc-title" id="lwc-ohlc-title">Nifty 50 Index · 5m · NSE</span>
+          <span class="lwc-ohlc-vals mono" id="lwc-ohlc-vals">O — H — L — C —</span>
+        </div>
+
+        <!-- Top-right "point" chip -->
+        <span class="lwc-point-chip mono" aria-hidden="true">point</span>
+
+        <!-- Bottom-left "go" logo bubble -->
+        <span class="lwc-go-bubble" aria-hidden="true">go</span>
+
+        <!-- Go-to-latest arrow (shown when panned away) -->
+        <button type="button" class="lwc-latest-btn" id="lwc-latest-btn" hidden aria-label="Scroll to latest candle" title="Go to latest">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h12M13 6l6 6-6 6"/><path d="M20 5v14"/></svg>
+        </button>
+
+        <!-- Countdown tag beneath last price -->
+        <div class="lwc-countdown mono" id="lwc-countdown">00:00</div>
+
+        <!-- Axis corner settings gear -->
+        <button type="button" class="lwc-axis-gear" id="lwc-axis-gear" aria-label="Reset price scale" title="Reset scale">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+
+        <div class="lwc-canvas-host" id="lwc-canvas-host"></div>
+      </div>
+
+      <!-- Positions Bar (zeros with tooltip) -->
+      <div class="zap-positions mono" title="Login to see your positions" aria-label="Positions summary">
+        <div class="zap-positions__cell"><span>BUY QTY</span><strong>0</strong></div>
+        <div class="zap-positions__cell"><span>BUY VAL</span><strong>0.00</strong></div>
+        <div class="zap-positions__cell"><span>SELL VAL</span><strong class="is-down">0.00</strong></div>
+        <div class="zap-positions__cell"><span>SELL QTY</span><strong class="is-down">0</strong></div>
+        <div class="zap-positions__cell"><span>NET VAL</span><strong>0.00</strong></div>
+        <div class="zap-positions__cell"><span>MTM</span><strong>0.00</strong></div>
+        <div class="zap-positions__cell"><span>P&amp;L</span><strong>0.00</strong></div>
+        <div class="zap-positions__cell"><span>NET QTY</span><strong>0</strong></div>
+      </div>
+
+      <!-- Bottom Bar -->
+      <div class="lwc-bottom">
+        <div class="lwc-ranges" role="group" aria-label="Date range">
+          ${RANGES.map(
+            (r) => `<button type="button" class="lwc-range-btn ${r === '1D' ? 'is-active' : ''}" data-range="${r}">${r}</button>`
+          ).join('')}
+          <label class="lwc-cal-btn" title="Go to date" aria-label="Go to date">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <input type="date" id="lwc-date-input" class="lwc-date-hidden" aria-label="Jump to date" />
+          </label>
+        </div>
+
+        <div class="lwc-bottom-mid">
+          <button type="button" class="lwc-tool-btn" data-locked-feature="Replay">Replay</button>
+          <button type="button" class="lwc-icon-btn" data-locked-feature="Undo" aria-label="Undo">↶</button>
+          <button type="button" class="lwc-icon-btn" data-locked-feature="Redo" aria-label="Redo">↷</button>
+        </div>
+
+        <div class="lwc-bottom-right mono">
+          <button type="button" class="lwc-tool-btn" data-locked-feature="Backtest">Backtest</button>
+          <span class="lwc-clock" id="lwc-ist-clock">--:--:-- UTC+5:30</span>
+          <button type="button" class="lwc-scale-btn" id="lwc-pct-btn" aria-pressed="false">%</button>
+          <button type="button" class="lwc-scale-btn" id="lwc-log-btn" aria-pressed="false">log</button>
+          <button type="button" class="lwc-scale-btn is-active" id="lwc-auto-btn" aria-pressed="true">auto</button>
         </div>
       </div>
     </div>
   `;
 }
 
+let activeDispose = null;
+
+export function disposeTradingChart() {
+  activeDispose?.();
+  activeDispose = null;
+}
+
 export function initTradingChart() {
-  const canvas = document.getElementById('sbin-candlestick-canvas');
-  const host = document.getElementById('tchart-canvas-area');
-  if (!canvas || !host) return;
+  disposeTradingChart();
 
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  const host = document.getElementById('lwc-canvas-host');
+  const stage = document.getElementById('lwc-stage');
+  if (!host || !stage) return;
 
-  const candles = buildRealisticCandles(74);
-  const timeLabels = ['09:30', '10:30', '11:30', '12:30', '13:30', '14:30', '15:15'];
+  const cleanups = [];
+  const on = (el, ev, fn, opts) => {
+    if (!el) return;
+    el.addEventListener(ev, fn, opts);
+    cleanups.push(() => el.removeEventListener(ev, fn, opts));
+  };
 
-  function draw() {
-    const rect = host.getBoundingClientRect();
-    const w = Math.max(300, Math.floor(rect.width));
-    const h = Math.max(220, Math.floor(rect.height));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let symbol = 'NIFTY';
+  let timeframe = '5m';
+  let range = '1D';
+  let chartType = 'candles';
+  let exchangeFilter = 'NSE';
+  let autoFollow = true;
+  let bars = [];
+  let sub = null;
+  let chart = null;
+  let series = null;
 
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
+  chart = createChart(host, {
+    width: host.clientWidth || 720,
+    height: host.clientHeight || 340,
+    layout: {
+      background: { color: '#ffffff' },
+      textColor: '#334155',
+      fontFamily: "'JetBrains Mono', 'Inter', sans-serif",
+      fontSize: 10.5,
+    },
+    grid: {
+      vertLines: { color: '#f1f5f9' },
+      horzLines: { color: '#f1f5f9' },
+    },
+    crosshair: {
+      mode: CrosshairMode.Normal,
+      vertLine: { color: '#64748b', width: 1, style: 2, labelBackgroundColor: '#131722' },
+      horzLine: { color: '#64748b', width: 1, style: 2, labelBackgroundColor: '#131722' },
+    },
+    rightPriceScale: {
+      borderColor: '#e2e8f0',
+      autoScale: true,
+    },
+    timeScale: {
+      borderColor: '#e2e8f0',
+      timeVisible: true,
+      secondsVisible: false,
+      rightOffset: 4,
+      tickMarkFormatter: (time) => formatIstAxis(time),
+    },
+    localization: {
+      timeFormatter: (time) => formatIstCrosshair(time),
+    },
+    handleScroll: {
+      mouseWheel: false,
+      pressedMouseMove: true,
+      horzTouchDrag: true,
+      vertTouchDrag: false,
+    },
+    handleScale: {
+      mouseWheel: false,
+      pinch: true,
+      axisPressedMouseMove: true,
+      axisDoubleClickReset: true,
+    },
+  });
 
-    const axisRightW = 58;
-    const axisBottomH = 24;
-    const plotW = w - axisRightW;
-    const plotH = h - axisBottomH;
-
-    // Compute min/max
-    let minP = Infinity;
-    let maxP = -Infinity;
-    candles.forEach((c) => {
-      if (c.low < minP) minP = c.low;
-      if (c.high > maxP) maxP = c.high;
-    });
-    const pad = (maxP - minP) * 0.14;
-    minP -= pad;
-    maxP += pad;
-
-    const yFor = (p) => 12 + ((maxP - p) / (maxP - minP)) * (plotH - 46);
-
-    // Grid lines
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
-    ctx.lineWidth = 1;
-    const hRows = 5;
-    for (let r = 0; r <= hRows; r++) {
-      const y = Math.round(12 + (r / hRows) * (plotH - 46)) + 0.5;
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(plotW, y);
-      ctx.stroke();
-
-      // Price label
-      const priceVal = maxP - (r / hRows) * (maxP - minP);
-      ctx.fillStyle = '#7c7e8a';
-      ctx.font = '10px "JetBrains Mono", monospace';
-      ctx.textAlign = 'right';
-      ctx.fillText(priceVal.toFixed(2), w - 6, y + 3);
+  function createActiveSeries() {
+    if (series) {
+      chart.removeSeries(series);
+      series = null;
     }
 
-    const vCols = timeLabels.length;
-    for (let c = 1; c < vCols; c++) {
-      const x = Math.round((c / vCols) * plotW) + 0.5;
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, plotH);
-      ctx.stroke();
+    const commonOpts = {
+      priceLineVisible: true,
+      priceLineColor: '#131722',
+      priceLineWidth: 1,
+      priceLineStyle: 2,
+      lastValueVisible: true,
+    };
+
+    if (chartType === 'line') {
+      series = chart.addLineSeries({ ...commonOpts, color: '#089981', lineWidth: 2 });
+    } else if (chartType === 'area') {
+      series = chart.addAreaSeries({
+        ...commonOpts,
+        lineColor: '#6b1aff',
+        topColor: 'rgba(107, 26, 255, 0.22)',
+        bottomColor: 'rgba(107, 26, 255, 0.0)',
+        lineWidth: 2,
+      });
+    } else if (chartType === 'bars') {
+      series = chart.addBarSeries({
+        ...commonOpts,
+        upColor: '#089981',
+        downColor: '#131722',
+      });
+    } else if (chartType === 'hollow') {
+      series = chart.addCandlestickSeries({
+        ...commonOpts,
+        upColor: '#ffffff',
+        downColor: '#131722',
+        borderUpColor: '#089981',
+        borderDownColor: '#131722',
+        wickUpColor: '#089981',
+        wickDownColor: '#131722',
+      });
+    } else {
+      series = chart.addCandlestickSeries({
+        ...commonOpts,
+        upColor: '#089981',
+        downColor: '#131722',
+        borderUpColor: '#089981',
+        borderDownColor: '#131722',
+        wickUpColor: '#089981',
+        wickDownColor: '#131722',
+      });
     }
 
-    // Time labels
-    ctx.fillStyle = '#7c7e8a';
-    ctx.font = '10px "JetBrains Mono", monospace';
-    ctx.textAlign = 'center';
-    timeLabels.forEach((lbl, idx) => {
-      const x = ((idx + 0.5) / timeLabels.length) * plotW;
-      ctx.fillText(lbl, x, h - 7);
-    });
-
-    // Candlesticks + Volume
-    const step = plotW / candles.length;
-    const bodyW = Math.max(2.5, Math.min(7, step * 0.56));
-
-    candles.forEach((c, idx) => {
-      const cx = idx * step + step * 0.5;
-      const isUp = c.close >= c.open;
-      const color = isUp ? '#22c55e' : '#ef4444';
-
-      const yHigh = yFor(c.high);
-      const yLow = yFor(c.low);
-      const yOpen = yFor(c.open);
-      const yClose = yFor(c.close);
-
-      // Volume bar
-      const volH = (c.vol / 100) * 26;
-      ctx.fillStyle = isUp ? 'rgba(34, 197, 94, 0.16)' : 'rgba(239, 68, 68, 0.16)';
-      ctx.fillRect(cx - bodyW / 2, plotH - volH, bodyW, volH);
-
-      // Wick
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(cx, yHigh);
-      ctx.lineTo(cx, yLow);
-      ctx.stroke();
-
-      // Body
-      const top = Math.min(yOpen, yClose);
-      const bodyH = Math.max(2, Math.abs(yClose - yOpen));
-      ctx.fillStyle = color;
-      ctx.fillRect(cx - bodyW / 2, top, bodyW, bodyH);
-    });
-
-    // Horizontal reference line + Current price marker
-    const last = candles[candles.length - 1];
-    const refY = Math.round(yFor(last.close)) + 0.5;
-
-    ctx.save();
-    ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = 'rgba(184, 146, 255, 0.55)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(0, refY);
-    ctx.lineTo(plotW, refY);
-    ctx.stroke();
-    ctx.restore();
-
-    // Price pill on right axis
-    ctx.fillStyle = '#6b1aff';
-    ctx.fillRect(plotW + 2, refY - 9, axisRightW - 4, 18);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '500 10px "JetBrains Mono", monospace';
-    ctx.textAlign = 'right';
-    ctx.fillText(last.close.toFixed(2), w - 6, refY + 3.5);
-
-    // Axis border lines
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-    ctx.beginPath();
-    ctx.moveTo(plotW + 0.5, 0);
-    ctx.lineTo(plotW + 0.5, plotH);
-    ctx.moveTo(0, plotH + 0.5);
-    ctx.lineTo(w, plotH + 0.5);
-    ctx.stroke();
+    series.applyOptions({ priceFormat: { type: 'price', precision: 2, minMove: 0.05 } });
   }
 
-  draw();
-  const ro = new ResizeObserver(draw);
+  function updateOhlcHeader(bar) {
+    const titleEl = document.getElementById('lwc-ohlc-title');
+    const valsEl = document.getElementById('lwc-ohlc-vals');
+    const meta = SYMBOLS[symbol] || { title: symbol, exchange: 'NSE' };
+    if (titleEl) titleEl.textContent = `${meta.title} · ${timeframe} · ${meta.exchange}`;
+    if (!valsEl || !bar) return;
+    const prev = bars[bars.length - 2]?.close ?? bar.open;
+    const chg = bar.close - prev;
+    const pct = prev ? (chg / prev) * 100 : 0;
+    const sign = chg >= 0 ? '+' : '';
+    valsEl.innerHTML = `O<span>${fmt(bar.open)}</span> H<span>${fmt(bar.high)}</span> L<span>${fmt(bar.low)}</span> C<span>${fmt(bar.close)}</span> <span class="${chg >= 0 ? 'is-up' : 'is-down'}">${sign}${fmt(chg)} (${sign}${pct.toFixed(2)}%)</span>`;
+  }
+
+  function applySeriesData() {
+    if (!series || !bars.length) return;
+    if (chartType === 'line' || chartType === 'area') {
+      series.setData(bars.map((b) => ({ time: b.time, value: b.close })));
+    } else if (chartType === 'heikin') {
+      series.setData(toHeikinAshi(bars));
+    } else {
+      series.setData(bars);
+    }
+
+    const visibleCount = RANGE_VISIBLE[range] || 0;
+    if (visibleCount > 0 && bars.length > visibleCount) {
+      chart.timeScale().setVisibleLogicalRange({
+        from: bars.length - visibleCount,
+        to: bars.length + 3,
+      });
+    } else {
+      chart.timeScale().fitContent();
+    }
+    updateOhlcHeader(bars[bars.length - 1]);
+  }
+
+  function loadSymbol(nextSym, nextTf = timeframe, nextRange = range) {
+    symbol = nextSym;
+    timeframe = nextTf;
+    range = nextRange;
+
+    const symLabel = document.getElementById('lwc-sym-label');
+    const symBadge = document.getElementById('lwc-sym-badge');
+    if (symLabel) symLabel.textContent = symbol;
+    if (symBadge) symBadge.textContent = symbol[0];
+
+    sub?.unsubscribe?.();
+    const raw = feed.getHistory(symbol, timeframe, range);
+    bars = raw.map((b) => ({
+      time: Math.floor(b.timestamp / 1000),
+      open: b.open,
+      high: b.high,
+      low: b.low,
+      close: b.close,
+    }));
+
+    // Deduplicate ascending timestamps
+    const seen = new Set();
+    bars = bars.filter((b) => {
+      if (seen.has(b.time)) return false;
+      seen.add(b.time);
+      return true;
+    });
+
+    applySeriesData();
+
+    sub = feed.subscribe(symbol, timeframe, (tick) => {
+      if (!series || !bars.length) return;
+      const t = Math.floor(tick.timestamp / 1000);
+      const nextBar = { time: t, open: tick.open, high: tick.high, low: tick.low, close: tick.close };
+      const last = bars[bars.length - 1];
+      if (t === last.time) {
+        bars[bars.length - 1] = nextBar;
+      } else if (t > last.time) {
+        bars.push(nextBar);
+      }
+
+      if (chartType === 'line' || chartType === 'area') {
+        series.update({ time: nextBar.time, value: nextBar.close });
+      } else if (chartType === 'heikin') {
+        const ha = toHeikinAshi(bars.slice(-2));
+        series.update(ha[ha.length - 1]);
+      } else {
+        series.update(nextBar);
+      }
+
+      if (autoFollow) {
+        chart.timeScale().scrollToRealTime();
+      }
+      updateOhlcHeader(nextBar);
+    });
+  }
+
+  createActiveSeries();
+  loadSymbol(symbol, timeframe, range);
+
+  // ResizeObserver (render at container's real size, no transform: scale)
+  const ro = new ResizeObserver(() => {
+    if (!chart) return;
+    chart.applyOptions({ width: host.clientWidth, height: host.clientHeight });
+  });
   ro.observe(host);
 
-  // Timeframe button switching
-  document.querySelectorAll('.tchart__tf').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tchart__tf').forEach((b) => b.classList.remove('is-active'));
+  // Ctrl/Cmd + wheel zoom only (plain wheel scrolls page)
+  on(
+    host,
+    'wheel',
+    (e) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      e.preventDefault();
+      const ts = chart.timeScale();
+      const lr = ts.getVisibleLogicalRange();
+      if (!lr) return;
+      const span = lr.to - lr.from;
+      const factor = e.deltaY > 0 ? 1.12 : 0.89;
+      const nextSpan = Math.max(10, Math.min(bars.length + 20, span * factor));
+      ts.setVisibleLogicalRange({ from: lr.to - nextSpan, to: lr.to });
+    },
+    { passive: false }
+  );
+
+  // Crosshair OHLC tracking
+  chart.subscribeCrosshairMove((param) => {
+    if (!param || !param.time || !bars.length) {
+      updateOhlcHeader(bars[bars.length - 1]);
+      return;
+    }
+    const found = bars.find((b) => b.time === param.time);
+    if (found) updateOhlcHeader(found);
+  });
+
+  // Auto-follow detection + "Go to latest" button
+  const latestBtn = document.getElementById('lwc-latest-btn');
+  chart.timeScale().subscribeVisibleLogicalRangeChange((lr) => {
+    if (!lr || !bars.length) return;
+    const distFromEnd = bars.length - lr.to;
+    autoFollow = distFromEnd <= 2;
+    if (latestBtn) latestBtn.hidden = autoFollow;
+  });
+
+  on(latestBtn, 'click', () => {
+    autoFollow = true;
+    chart.timeScale().scrollToRealTime();
+    if (latestBtn) latestBtn.hidden = true;
+  });
+
+  // Symbol dropdown + search
+  const symBtn = document.getElementById('lwc-sym-btn');
+  const symMenu = document.getElementById('lwc-sym-menu');
+  const symSearch = document.getElementById('lwc-sym-search');
+  const symList = document.getElementById('lwc-sym-list');
+
+  function renderSymbolList(q = '') {
+    if (!symList) return;
+    const query = q.trim().toLowerCase();
+    const list = CHART_SYMBOLS.filter((s) => {
+      const m = SYMBOLS[s];
+      if (exchangeFilter !== 'ALL' && m.exchange !== exchangeFilter) return false;
+      return !query || s.toLowerCase().includes(query) || m.title.toLowerCase().includes(query);
+    });
+    symList.innerHTML = list
+      .map(
+        (s) =>
+          `<button type="button" class="lwc-sym-opt ${s === symbol ? 'is-active' : ''}" data-pick-sym="${s}"><span>${s}</span><small>${SYMBOLS[s].exchange}</small></button>`
+      )
+      .join('');
+  }
+
+  on(symBtn, 'click', (e) => {
+    e.stopPropagation();
+    const open = symMenu.hidden;
+    symMenu.hidden = !open;
+    symBtn.setAttribute('aria-expanded', String(open));
+    if (open) {
+      renderSymbolList('');
+      symSearch?.focus();
+    }
+  });
+
+  on(symSearch, 'input', () => renderSymbolList(symSearch.value));
+  on(symList, 'click', (e) => {
+    const btn = e.target.closest('[data-pick-sym]');
+    if (!btn) return;
+    symMenu.hidden = true;
+    symBtn.setAttribute('aria-expanded', 'false');
+    loadSymbol(btn.getAttribute('data-pick-sym'), timeframe, range);
+  });
+
+  on(document, 'pointerdown', (e) => {
+    if (symMenu && !symMenu.hidden && !e.target.closest('.lwc-dd-wrap')) {
+      symMenu.hidden = true;
+      symBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  // Timeframe, chart type, exchange
+  on(document.getElementById('lwc-tf-select'), 'change', (e) => loadSymbol(symbol, e.target.value, range));
+  on(document.getElementById('lwc-type-select'), 'change', (e) => {
+    chartType = e.target.value;
+    createActiveSeries();
+    applySeriesData();
+  });
+  on(document.getElementById('lwc-exch-select'), 'change', (e) => {
+    exchangeFilter = e.target.value;
+    const first = CHART_SYMBOLS.find((s) => exchangeFilter === 'ALL' || SYMBOLS[s].exchange === exchangeFilter);
+    if (first && SYMBOLS[symbol].exchange !== exchangeFilter && exchangeFilter !== 'ALL') {
+      loadSymbol(first, timeframe, range);
+    }
+  });
+
+  // Range pills
+  document.querySelectorAll('[data-range]').forEach((btn) => {
+    on(btn, 'click', () => {
+      document.querySelectorAll('[data-range]').forEach((b) => b.classList.remove('is-active'));
       btn.classList.add('is-active');
-      draw();
+      loadSymbol(symbol, timeframe, btn.getAttribute('data-range'));
     });
   });
 
-  // Subtle live tick on the last candle (respecting prefers-reduced-motion)
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!prefersReduced) {
-    window.setInterval(() => {
-      const last = candles[candles.length - 1];
-      const delta = (Math.random() - 0.49) * 0.9;
-      last.close = Math.max(1004, Math.min(1029, last.close + delta));
-      last.high = Math.max(last.high, last.close);
-      last.low = Math.min(last.low, last.close);
-      draw();
-    }, 1800);
+  // Date picker jump
+  on(document.getElementById('lwc-date-input'), 'change', (e) => {
+    if (!e.target.value || !bars.length) return;
+    const targetSec = Math.floor(new Date(e.target.value + 'T09:15:00+05:30').getTime() / 1000);
+    const idx = bars.findIndex((b) => b.time >= targetSec);
+    if (idx >= 0) {
+      chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, idx - 10), to: idx + 55 });
+    }
+  });
+
+  // Price scale mode toggles (%, log, auto) + axis gear reset
+  const pctBtn = document.getElementById('lwc-pct-btn');
+  const logBtn = document.getElementById('lwc-log-btn');
+  const autoBtn = document.getElementById('lwc-auto-btn');
+
+  function setScaleMode(mode) {
+    chart.priceScale('right').applyOptions({ mode });
+    pctBtn?.classList.toggle('is-active', mode === PriceScaleMode.Percentage);
+    logBtn?.classList.toggle('is-active', mode === PriceScaleMode.Logarithmic);
   }
+
+  on(pctBtn, 'click', () => {
+    const isPct = pctBtn.classList.contains('is-active');
+    setScaleMode(isPct ? PriceScaleMode.Normal : PriceScaleMode.Percentage);
+  });
+  on(logBtn, 'click', () => {
+    const isLog = logBtn.classList.contains('is-active');
+    setScaleMode(isLog ? PriceScaleMode.Normal : PriceScaleMode.Logarithmic);
+  });
+  on(autoBtn, 'click', () => {
+    const next = !autoBtn.classList.contains('is-active');
+    autoBtn.classList.toggle('is-active', next);
+    chart.priceScale('right').applyOptions({ autoScale: next });
+  });
+  on(document.getElementById('lwc-axis-gear'), 'click', () => {
+    chart.priceScale('right').applyOptions({ autoScale: true, mode: PriceScaleMode.Normal });
+    setScaleMode(PriceScaleMode.Normal);
+    autoBtn?.classList.add('is-active');
+  });
+
+  // External symbol selection from Watchlist / Ticker
+  const onSelectSym = (e) => {
+    if (e.detail?.symbol && SYMBOLS[e.detail.symbol]) {
+      loadSymbol(e.detail.symbol, timeframe, range);
+    }
+  };
+  document.addEventListener('gp:switch-symbol', onSelectSym);
+  document.addEventListener('gp:select-symbol', onSelectSym);
+  cleanups.push(() => {
+    document.removeEventListener('gp:switch-symbol', onSelectSym);
+    document.removeEventListener('gp:select-symbol', onSelectSym);
+  });
+
+  // Live IST clock + candle countdown (mm:ss)
+  const clockEl = document.getElementById('lwc-ist-clock');
+  const countdownEl = document.getElementById('lwc-countdown');
+
+  function updateClockAndCountdown() {
+    const nowMs = Date.now();
+    const ist = new Date(nowMs + IST_OFFSET_SEC * 1000);
+    if (clockEl) {
+      const hh = String(ist.getUTCHours()).padStart(2, '0');
+      const mm = String(ist.getUTCMinutes()).padStart(2, '0');
+      const ss = String(ist.getUTCSeconds()).padStart(2, '0');
+      clockEl.textContent = `${hh}:${mm}:${ss} UTC+5:30`;
+    }
+    if (countdownEl) {
+      const dur = (TIMEFRAME_MINUTES[timeframe] || 5) * 60000;
+      const remSec = Math.max(0, Math.floor((dur - (nowMs % dur)) / 1000));
+      const m = String(Math.floor(remSec / 60)).padStart(2, '0');
+      const s = String(remSec % 60).padStart(2, '0');
+      countdownEl.textContent = `${m}:${s}`;
+      const lastClose = bars[bars.length - 1]?.close;
+      if (series && Number.isFinite(lastClose)) {
+        const y = series.priceToCoordinate(lastClose);
+        if (Number.isFinite(y)) {
+          countdownEl.style.top = `${Math.max(10, Math.min(host.clientHeight - 38, Math.round(y) + 10))}px`;
+        }
+      }
+    }
+  }
+  updateClockAndCountdown();
+  const clockTimer = window.setInterval(updateClockAndCountdown, 1000);
+  cleanups.push(() => window.clearInterval(clockTimer));
+
+  activeDispose = () => {
+    sub?.unsubscribe?.();
+    ro.disconnect();
+    cleanups.forEach((fn) => fn());
+    chart?.remove();
+    chart = null;
+    series = null;
+  };
 }

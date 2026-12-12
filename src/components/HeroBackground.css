@@ -7,6 +7,18 @@
   z-index: 0;
 }
 
+/* Subtle architectural grid masked cleanly into black */
+.hero-bg__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.038) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.038) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 42%, #000 20%, transparent 82%);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 42%, #000 20%, transparent 82%);
+}
+
 .hero-bg__radial-top {
   position: absolute;
   top: -160px;
@@ -16,11 +28,11 @@
   height: 480px;
   background: radial-gradient(
     ellipse at center,
-    rgba(var(--brand-rgb), 0.19) 0%,
-    rgba(22, 9, 54, 0.28) 42%,
+    rgba(var(--brand-rgb), 0.16) 0%,
+    rgba(22, 9, 54, 0.24) 42%,
     transparent 74%
   );
-  filter: blur(48px);
+  filter: blur(52px);
 }
 
 .hero-bg__radial-left {
@@ -36,4 +48,58 @@
     transparent 74%
   );
   filter: blur(56px);
+}
+
+/* Soft breathing brand aura behind the tilted terminal */
+.hero-bg__aura {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  width: 820px;
+  height: 360px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(var(--brand-rgb), 0.22) 0%,
+    rgba(184, 146, 255, 0.08) 42%,
+    transparent 72%
+  );
+  filter: blur(64px);
+  animation: heroAuraBreathe 10s ease-in-out infinite alternate;
+}
+
+/* Minimal diagonal horizon hairline */
+.hero-bg__horizon {
+  position: absolute;
+  top: 48%;
+  left: 8%;
+  width: 84%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(184, 146, 255, 0.18) 30%,
+    rgba(var(--brand-rgb), 0.32) 50%,
+    rgba(184, 146, 255, 0.18) 70%,
+    transparent 100%
+  );
+  transform: rotate(-6.5deg);
+  opacity: 0.65;
+}
+
+@keyframes heroAuraBreathe {
+  0% {
+    opacity: 0.65;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg__aura {
+    animation: none;
+  }
 }

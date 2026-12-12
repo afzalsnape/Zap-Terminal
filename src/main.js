@@ -1,12 +1,12 @@
 import { Navbar, initNavbar } from './components/Navbar.js';
 import { HeroBackground } from './components/HeroBackground.js';
 import { HeroHeader } from './components/HeroHeader.js';
-import { DashboardPerspective } from './components/DashboardPerspective.js';
-import { DashboardNavigation } from './components/DashboardNavigation.js';
-import { MarketIndexCards } from './components/MarketIndexCards.js';
-import { MarketStatistics } from './components/MarketStatistics.js';
-import { TradingChart, initTradingChart } from './components/TradingChart.js';
-import { TradingSetup, initTradingSetup } from './components/TradingSetup.js';
+import { DashboardPerspective, initDashboardTilt, disposeDashboardTilt } from './components/DashboardPerspective.js';
+import { ZapAppBar, initZapAppBar } from './components/ZapAppBar.js';
+import { TickerStrip, initTickerStrip, disposeTickerStrip } from './components/TickerStrip.js';
+import { ZapSidePanel, initZapSidePanel, disposeZapSidePanel } from './components/ZapSidePanel.js';
+import { TradingChart, initTradingChart, disposeTradingChart } from './components/TradingChart.js';
+import { initMarketFeed } from './feed/DataFeed.js';
 import { LogoStrip } from './components/LogoStrip.js';
 import { KeyFeatures } from './components/KeyFeatures.js';
 import { WhyChooseUs } from './components/WhyChooseUs.js';
@@ -17,12 +17,15 @@ import { FinalCta } from './components/FinalCta.js';
 
 function renderFrontPage() {
   const dashboardHtml = `
-    ${DashboardNavigation()}
-    ${MarketIndexCards()}
-    ${MarketStatistics()}
-    <div class="terminal-workspace">
-      ${TradingChart()}
-      ${TradingSetup()}
+    <div class="zap-dash">
+      ${ZapAppBar()}
+      ${TickerStrip()}
+      <div class="zap-main">
+        ${ZapSidePanel()}
+        <div class="zap-chartcol">
+          ${TradingChart()}
+        </div>
+      </div>
     </div>
   `;
 
@@ -31,10 +34,14 @@ function renderFrontPage() {
     <main class="home-page">
       <section class="frontpage-hero">
         ${HeroBackground()}
-        ${HeroHeader()}
-        ${DashboardPerspective(dashboardHtml)}
-        ${LogoStrip()}
+        <div class="hero-sticky">
+          <div class="hero-intro">
+            ${HeroHeader()}
+          </div>
+          ${DashboardPerspective(dashboardHtml)}
+        </div>
       </section>
+      ${LogoStrip()}
       ${KeyFeatures()}
       ${WhyChooseUs()}
       ${UseCases()}
@@ -56,13 +63,28 @@ function renderApp() {
     return;
   }
 
+  // Tear down the previous render's chart/feed subscriptions before replacing DOM.
+  disposeDashboardTilt();
+  disposeTradingChart();
+  disposeTickerStrip();
+  disposeZapSidePanel();
+  cleanupAppBar?.();
+
   document.title = 'GoPocket Terminal Zap';
   root.innerHTML = renderFrontPage();
   initNavbar();
+  cleanupAppBar = initZapAppBar();
+  initTickerStrip();
+  initZapSidePanel();
+  initDashboardTilt();
   initTradingChart();
-  initTradingSetup();
+  // Probe the same-origin GoPocket API in the background; the feed
+  // singleton stays on DemoFeed until (unless) the probe succeeds.
+  initMarketFeed().catch(() => {});
   initUseCases();
   initSeamlessTrading();
 }
+
+let cleanupAppBar = null;
 
 renderApp();

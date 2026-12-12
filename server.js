@@ -18,6 +18,21 @@ const MIME_TYPES = {
 
 const server = http.createServer((req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
+
+  // GoPocket market API (backend-proxy paths — see src/feed/feedConfig.js).
+  // This static dev server has no market backend wired, so it answers
+  // honestly and the client falls back to DemoFeed.
+  if (urlPath === '/api/market/history') {
+    res.writeHead(501, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'GoPocket market backend not configured', mode: 'delayed' }));
+    return;
+  }
+  if (urlPath === '/api/market/stream') {
+    res.writeHead(501, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'GoPocket market backend not configured', mode: 'delayed' }));
+    return;
+  }
+
   let filePath = path.join(__dirname, urlPath === '/' || urlPath === '/login' ? 'index.html' : urlPath);
 
   if (!filePath.startsWith(__dirname)) {

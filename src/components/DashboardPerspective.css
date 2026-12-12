@@ -1,11 +1,24 @@
 .dp-stage {
   position: relative;
-  width: 80vw;
-  max-width: 1840px;
+  width: min(94vw, calc(58vw + var(--p, 0) * 36vw));
+  max-width: 1500px;
   margin: 0 auto;
-  padding-top: 96px;
+  padding-top: 20px;
+  transform: translateY(calc(var(--p, 0) * -175px));
   perspective: 1400px;
   z-index: 4;
+  cursor: pointer;
+  /* Scroll-driven open progress (0 tilted → 1 flat), set by the rAF
+     controller in DashboardPerspective.js on .frontpage-hero. */
+  --tilt-x: 28deg;
+  --tilt-z: -6.5deg;
+  --tilt-y: 46px;
+  --tilt-scale: 0.84;
+  --drift: 0px;
+}
+
+.frontpage-hero.is-open .dp-stage {
+  cursor: default;
 }
 
 .dp-perspective-root {
@@ -13,9 +26,52 @@
   width: 100%;
   transform-style: preserve-3d;
   transform-origin: center top;
-  transform: rotateX(28deg) rotateZ(-6.5deg) scale(0.9);
-  opacity: 0;
-  animation: dpEntrance 1.05s var(--ease-out) 0.08s forwards;
+  /* One-layer transform only: the chart renders at flat size underneath.
+     At p >= 0.98 the .is-open rule below swaps in transform: none. */
+  transform:
+    translateY(calc((1 - var(--p, 0)) * var(--tilt-y) + var(--drift, 0px)))
+    rotateX(calc((1 - var(--p, 0)) * var(--tilt-x)))
+    rotateZ(calc((1 - var(--p, 0)) * var(--tilt-z)))
+    scale(calc(var(--tilt-scale) + var(--p, 0) * (1 - var(--tilt-scale))));
+  pointer-events: none;
+}
+
+.frontpage-hero.is-animating .dp-perspective-root {
+  will-change: transform;
+}
+
+.frontpage-hero.is-open .dp-perspective-root {
+  transform: none;
+  pointer-events: auto;
+  will-change: auto;
+}
+
+/* Gradient purple border + soft outer glow, fading in as p → 1 */
+.dp-perspective-root::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(184, 146, 255, 0.9), rgba(107, 26, 255, 0.35) 42%, rgba(184, 146, 255, 0.65));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  box-shadow: 0 0 70px rgba(107, 26, 255, 0.38), 0 24px 80px rgba(0, 0, 0, 0.55);
+  opacity: var(--p, 0);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-perspective-root {
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .dp-bottom-mask {
+    visibility: hidden;
+  }
 }
 
 .dp-layer {
@@ -83,6 +139,25 @@
   pointer-events: none;
 }
 
+/* Faint light sweep across the glass while tilted (fades out as p → 1) */
+.dp-layer--front::after {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  content: '';
+  background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.055) 49%, transparent 64%);
+  background-size: 260% 100%;
+  background-position: 130% 0;
+  opacity: calc(1 - var(--p, 0));
+  pointer-events: none;
+  animation: dpSweep 9s ease-in-out infinite;
+}
+
+@keyframes dpSweep {
+  0%, 18% { background-position: 130% 0; }
+  55%, 100% { background-position: -130% 0; }
+}
+
 .dp-bottom-mask {
   position: absolute;
   left: -4vw;
@@ -98,35 +173,80 @@
   );
   pointer-events: none;
   z-index: 10;
+  opacity: calc(1 - var(--p, 0));
 }
 
-@keyframes dpEntrance {
-  from {
-    opacity: 0;
-    transform: rotateX(34deg) rotateZ(-6.5deg) translate3d(0, 42px, -80px) scale(0.88);
-  }
-  to {
-    opacity: 1;
-    transform: rotateX(28deg) rotateZ(-6.5deg) translate3d(0, 0, 0) scale(0.9);
-  }
+.frontpage-hero.is-open .dp-bottom-mask {
+  visibility: hidden;
+}
+
+/* "Scroll to open the terminal" hint below the dashboard */
+.dp-scroll-hint {
+  position: absolute;
+  left: 50%;
+  bottom: -40px;
+  transform: translateX(-50%);
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: rgba(214, 212, 223, 0.85);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: max(0, calc(1 - var(--p, 0) * 1.8));
+  animation: dpHintBob 2.2s ease-in-out infinite;
+}
+
+.dp-scroll-hint__mouse {
+  width: 16px;
+  height: 24px;
+  border: 1.5px solid rgba(214, 212, 223, 0.75);
+  border-radius: 9px;
+  display: inline-flex;
+  justify-content: center;
+  padding-top: 4px;
+  flex-shrink: 0;
+}
+
+.dp-scroll-hint__wheel {
+  width: 3px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--brand-light);
+  animation: dpHintWheel 1.6s ease-in-out infinite;
+}
+
+@keyframes dpHintBob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 5px; }
+}
+
+@keyframes dpHintWheel {
+  0% { transform: translateY(0); opacity: 1; }
+  60% { transform: translateY(6px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 0; }
 }
 
 @media (max-width: 1200px) {
   .dp-stage {
-    width: 84vw;
-    padding-top: 72px;
-  }
-
-  .dp-perspective-root {
-    transform: rotateX(22deg) rotateZ(-4.5deg);
+    width: 76vw;
+    padding-top: 12px;
+    --tilt-x: 22deg;
+    --tilt-z: -4.5deg;
   }
 }
 
 @media (max-width: 768px) {
   .dp-stage {
     width: 96vw;
-    padding: 46px 12px 0;
+    padding: 20px 12px 0;
     perspective: 1000px;
+    --tilt-x: 14deg;
+    --tilt-z: -3.25deg;
+    --tilt-y: 24px;
+    --tilt-scale: 0.96;
   }
 
   .dp-layer--back,
@@ -134,13 +254,11 @@
     display: none;
   }
 
-  .dp-perspective-root {
-    transform: rotateX(10deg) rotateZ(-1.5deg);
-    animation: none;
-    opacity: 1;
-  }
-
   .dp-bottom-mask {
     height: 18%;
+  }
+
+  .dp-scroll-hint {
+    display: none;
   }
 }
