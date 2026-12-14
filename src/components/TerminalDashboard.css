@@ -263,6 +263,29 @@
   font-size: 9.5px;
 }
 
+.td-draw-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: #7c7e8a;
+  border-radius: 5px;
+  transition: all 0.2s ease;
+}
+
+.td-draw-icon:hover {
+  color: var(--brand-light);
+  background: rgba(var(--brand-rgb), 0.12);
+  border: 1px solid rgba(var(--brand-rgb), 0.24);
+}
+
+.td-draw-icon svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
 .td-chart-canvas-wrap {
   flex: 1;
   display: flex;

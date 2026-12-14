@@ -169,6 +169,88 @@ export function KeyFeatures() {
               </div>
             </article>
           </div>
+
+          <!-- Row 3: Zap Inside Features -->
+          <div class="kf-row-extra">
+            <article class="zap-card kf-card kf-card--sm">
+              <div class="kf-card__text">
+                <h3 class="kf-card__title">Bar Replay</h3>
+                <p class="kf-card__desc">Rewind and replay price action bar-by-bar to study setups and refine entries.</p>
+              </div>
+            </article>
+            <article class="zap-card kf-card kf-card--sm">
+              <div class="kf-card__text">
+                <h3 class="kf-card__title">Smart Exit</h3>
+                <p class="kf-card__desc">Automated exit signals with trailing stops and profit targets to protect gains.</p>
+              </div>
+            </article>
+            <article class="zap-card kf-card kf-card--sm">
+              <div class="kf-card__text">
+                <h3 class="kf-card__title">Chart Analysis</h3>
+                <p class="kf-card__desc">In-depth technical chart patterns, trend lines, and key level annotations.</p>
+              </div>
+            </article>
+          </div>
+
+          <!-- Row 4: Zap Inside Features -->
+          <div class="kf-row-extra">
+            <article class="zap-card kf-card kf-card--sm">
+              <div class="kf-card__text">
+                <h3 class="kf-card__title">Technical Indicators</h3>
+                <p class="kf-card__desc">EMA, RSI, MACD, Bollinger Bands and more built into every chart view.</p>
+              </div>
+            </article>
+            <article class="zap-card kf-card kf-card--sm">
+              <div class="kf-card__text">
+                <h3 class="kf-card__title">Market Trend Analysis</h3>
+                <p class="kf-card__desc">Real-time trend detection across NSE, BSE and MCX with strength scoring.</p>
+              </div>
+            </article>
+            <article class="zap-card kf-card kf-card--sm">
+              <div class="kf-card__text">
+                <h3 class="kf-card__title">Strategy Tester</h3>
+                <p class="kf-card__desc">Backtest trading strategies against historical data with performance metrics.</p>
+              </div>
+            </article>
+          </div>
+
+          <!-- Row 5: Zap Inside Features -->
+          <div class="kf-row-extra">
+            <article class="zap-card kf-card kf-card--sm">
+              <div class="kf-card__text">
+                <h3 class="kf-card__title">Pine Script</h3>
+                <p class="kf-card__desc">Custom strategy scripts and indicators powered by Pine Script compatibility.</p>
+              </div>
+            </article>
+            <article class="zap-card kf-card kf-card--sm">
+              <div class="kf-card__text">
+                <h3 class="kf-card__title">Portfolio Simulation</h3>
+                <p class="kf-card__desc">Paper-trade and simulate portfolio performance before deploying real capital.</p>
+              </div>
+            </article>
+            <article class="zap-card kf-card kf-card--sm">
+              <div class="kf-card__text">
+                <h3 class="kf-card__title">Historical Analysis</h3>
+                <p class="kf-card__desc">Deep-dive into past market data with advanced charting and study tools.</p>
+              </div>
+            </article>
+          </div>
+
+          <!-- Row 6: Zap Inside Features -->
+          <div class="kf-row-extra">
+            <article class="zap-card kf-card kf-card--sm">
+              <div class="kf-card__text">
+                <h3 class="kf-card__title">Multi Chart Layout</h3>
+                <p class="kf-card__desc">Arrange multiple instrument charts side-by-side in custom grid layouts.</p>
+              </div>
+            </article>
+            <article class="zap-card kf-card kf-card--sm">
+              <div class="kf-card__text">
+                <h3 class="kf-card__title">Multiple Timeframes</h3>
+                <p class="kf-card__desc">Switch seamlessly between 1m, 5m, 15m, 1H, 1D and beyond on any symbol.</p>
+              </div>
+            </article>
+          </div>
         </div>
       </div>
     </section>

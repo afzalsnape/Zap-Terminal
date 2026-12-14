@@ -1,4 +1,4 @@
-import { GoPocketLogo } from './Icons.js';
+import { GoPocketLogo, ZapIcons } from './Icons.js';
 import { feed, SYMBOLS } from '../feed/DataFeed.js';
 
 const priceFmt = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -163,7 +163,14 @@ export function TerminalDashboard({ id = 'usecase-terminal', showAssetHistory = 
 
           <div class="td-chart-body">
             <div class="td-drawbar" aria-hidden="true">
-              <span>✛</span><span>╱</span><span>☰</span><span>✎</span><span>T</span><span>📏</span><span>🔍</span><span>🧲</span>
+              <span class="td-draw-icon" title="Replay">${ZapIcons.replay}</span>
+              <span class="td-draw-icon" title="Trend line">${ZapIcons.line}</span>
+              <span class="td-draw-icon" title="Layout">${ZapIcons.layoutGrid}</span>
+              <span class="td-draw-icon" title="Edit / Drawing">${ZapIcons.edit}</span>
+              <span class="td-draw-icon" title="Text / T">${ZapIcons.text}</span>
+              <span class="td-draw-icon" title="Measure">${ZapIcons.measure}</span>
+              <span class="td-draw-icon" title="Search">${ZapIcons.search}</span>
+              <span class="td-draw-icon" title="Magnet / Snap">${ZapIcons.magnet}</span>
             </div>
             <div class="td-chart-canvas-wrap">
               <div class="td-chart-svg-host" id="td-chart-svg-host"></div>
