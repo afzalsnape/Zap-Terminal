@@ -203,20 +203,16 @@
 
 .lwc-go-bubble {
   position: absolute;
-  bottom: 52px;
+  bottom: 30px;
   left: 10px;
   z-index: 8;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: #6b1aff;
-  color: #ffffff;
-  font-size: 10px;
-  font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(107, 26, 255, 0.28);
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   pointer-events: none;
 }
 

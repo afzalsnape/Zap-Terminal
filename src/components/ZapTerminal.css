@@ -1001,7 +1001,7 @@
    the sticky hero header + stage padding inside a 100vh viewport so the
    flat terminal never overflows the pinned stage on short screens. */
 .dp-layer--front:has(> .zap-dash) {
-  height: min(760px, calc(410px + var(--p, 0) * 280px));
+  height: min(780px, calc(460px + var(--p, 0) * 240px));
 }
 
 @media (max-height: 820px) and (min-width: 769px) {

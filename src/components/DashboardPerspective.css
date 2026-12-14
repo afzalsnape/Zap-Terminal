@@ -1,19 +1,19 @@
 .dp-stage {
   position: relative;
-  width: min(94vw, calc(58vw + var(--p, 0) * 36vw));
-  max-width: 1500px;
+  width: min(94vw, calc(66vw + var(--p, 0) * 28vw));
+  max-width: 1520px;
   margin: 0 auto;
-  padding-top: 20px;
+  padding-top: 18px;
   transform: translateY(calc(var(--p, 0) * -175px));
   perspective: 1400px;
-  z-index: 4;
+  z-index: 8;
   cursor: pointer;
   /* Scroll-driven open progress (0 tilted → 1 flat), set by the rAF
      controller in DashboardPerspective.js on .frontpage-hero. */
   --tilt-x: 28deg;
   --tilt-z: -6.5deg;
-  --tilt-y: 46px;
-  --tilt-scale: 0.84;
+  --tilt-y: 42px;
+  --tilt-scale: 0.88;
   --drift: 0px;
 }
 
@@ -40,10 +40,17 @@
   will-change: transform;
 }
 
+.frontpage-hero:not(.is-open) .dp-perspective-root {
+  -webkit-mask-image: linear-gradient(180deg, #000000 56%, rgba(0, 0, 0, 0.65) 74%, transparent 94%);
+  mask-image: linear-gradient(180deg, #000000 56%, rgba(0, 0, 0, 0.65) 74%, transparent 94%);
+}
+
 .frontpage-hero.is-open .dp-perspective-root {
   transform: none;
   pointer-events: auto;
   will-change: auto;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 /* Gradient purple border + soft outer glow, fading in as p → 1 */
@@ -159,21 +166,7 @@
 }
 
 .dp-bottom-mask {
-  position: absolute;
-  left: -4vw;
-  right: -4vw;
-  bottom: -8px;
-  height: 34%;
-  background: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0) 0%,
-    rgba(0, 0, 0, 0.58) 44%,
-    rgba(0, 0, 0, 0.94) 78%,
-    #000000 97%
-  );
-  pointer-events: none;
-  z-index: 10;
-  opacity: calc(1 - var(--p, 0));
+  display: none;
 }
 
 .frontpage-hero.is-open .dp-bottom-mask {

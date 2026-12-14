@@ -140,3 +140,34 @@
     border-radius: 18px;
   }
 }
+
+
+.navbar__theme-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.navbar__theme-btn:hover {
+  border-color: rgba(var(--brand-rgb), 0.45);
+  background: rgba(var(--brand-rgb), 0.12);
+}
+
+.navbar__theme-btn .theme-ico-moon {
+  display: none;
+}
+
+[data-theme="day"] .navbar__theme-btn .theme-ico-sun {
+  display: none;
+}
+
+[data-theme="day"] .navbar__theme-btn .theme-ico-moon {
+  display: block;
+}

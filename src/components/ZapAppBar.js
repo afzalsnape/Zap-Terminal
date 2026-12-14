@@ -1,6 +1,7 @@
 import { GoPocketLogo } from './Icons.js';
+import { activateWorkspaceTab } from './ZapWorkspaceViews.js';
 
-const LOCKED_TABS = [
+const WORKSPACE_TABS = [
   'Options desk',
   'Scalper',
   'Watchlist driven',
@@ -21,12 +22,12 @@ export function ZapAppBar() {
       </a>
 
       <div class="zap-appbar__tabs" role="tablist" aria-label="Workspace tabs" id="zap-tabs">
-        <button type="button" role="tab" class="zap-appbar__tab is-active" aria-selected="true">
+        <button type="button" role="tab" class="zap-appbar__tab is-active" data-workspace-tab="NSE" aria-selected="true">
           <span>NSE</span>
           <span class="zap-appbar__tab-x" aria-hidden="true">×</span>
         </button>
-        ${LOCKED_TABS.map(
-          (t) => `<button type="button" role="tab" class="zap-appbar__tab" data-locked-feature="${t}" aria-selected="false">${t}</button>`
+        ${WORKSPACE_TABS.map(
+          (t) => `<button type="button" role="tab" class="zap-appbar__tab" data-workspace-tab="${t}" aria-selected="false">${t}</button>`
         ).join('')}
         <button type="button" class="zap-appbar__tab-add" data-locked-feature="New tab" aria-label="Add workspace tab">+</button>
       </div>
@@ -102,6 +103,19 @@ export function initZapAppBar() {
       toastTimer = window.setTimeout(() => {
         toast.hidden = true;
       }, 3200);
+    });
+  });
+
+  // Workspace tabs (NSE, Options desk, Scalper, Watchlist driven, Four charts, Strategy builder, Heatmap)
+  dash.querySelectorAll('[data-workspace-tab]').forEach((tabBtn) => {
+    on(tabBtn, 'click', () => {
+      dash.querySelectorAll('[data-workspace-tab]').forEach((b) => {
+        b.classList.remove('is-active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      tabBtn.classList.add('is-active');
+      tabBtn.setAttribute('aria-selected', 'true');
+      activateWorkspaceTab(tabBtn.getAttribute('data-workspace-tab'));
     });
   });
 

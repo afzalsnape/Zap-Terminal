@@ -79,10 +79,7 @@ export function initUseCases() {
       btn.setAttribute('aria-selected', 'true');
 
       const tf = btn.getAttribute('data-uc-timeframe');
-      const tfSpans = frame.querySelectorAll('.td-timeframes span');
-      tfSpans.forEach((s) => {
-        s.classList.toggle('is-active', s.textContent.trim() === tf);
-      });
+      document.dispatchEvent(new CustomEvent('gp:uc-timeframe', { detail: { timeframe: tf } }));
 
       frame.classList.remove('is-switching');
       void frame.offsetWidth;

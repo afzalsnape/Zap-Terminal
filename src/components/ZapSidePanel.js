@@ -117,6 +117,7 @@ export function ZapSidePanel() {
         </div>
         <div class="zap-panel__demo" id="zap-panel-demo" hidden></div>
       </section>
+      <div class="zwv-side-overlay" id="zap-side-overlay" hidden></div>
     </div>
   `;
 }

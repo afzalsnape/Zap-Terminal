@@ -3,6 +3,7 @@ import { HeroBackground } from './components/HeroBackground.js';
 import { HeroHeader } from './components/HeroHeader.js';
 import { DashboardPerspective, initDashboardTilt, disposeDashboardTilt } from './components/DashboardPerspective.js';
 import { ZapAppBar, initZapAppBar } from './components/ZapAppBar.js';
+import { disposeWorkspaceViews } from './components/ZapWorkspaceViews.js';
 import { TickerStrip, initTickerStrip, disposeTickerStrip } from './components/TickerStrip.js';
 import { ZapSidePanel, initZapSidePanel, disposeZapSidePanel } from './components/ZapSidePanel.js';
 import { TradingChart, initTradingChart, disposeTradingChart } from './components/TradingChart.js';
@@ -11,9 +12,11 @@ import { LogoStrip } from './components/LogoStrip.js';
 import { KeyFeatures } from './components/KeyFeatures.js';
 import { WhyChooseUs } from './components/WhyChooseUs.js';
 import { UseCases, initUseCases } from './components/UseCases.js';
+import { initTerminalLiveCharts } from './components/TerminalDashboard.js';
 import { SeamlessTrading, initSeamlessTrading } from './components/SeamlessTrading.js';
 import { Compare } from './components/Compare.js';
 import { FinalCta } from './components/FinalCta.js';
+import { YouTubePopup, initYouTubePopup } from './components/YouTubePopup.js';
 
 function renderFrontPage() {
   const dashboardHtml = `
@@ -25,6 +28,7 @@ function renderFrontPage() {
         <div class="zap-chartcol">
           ${TradingChart()}
         </div>
+        <div class="zwv-full-overlay" id="zap-workspace-overlay" hidden></div>
       </div>
     </div>
   `;
@@ -49,6 +53,7 @@ function renderFrontPage() {
       ${Compare()}
       ${FinalCta()}
     </main>
+    ${YouTubePopup()}
   `;
 }
 
@@ -68,6 +73,7 @@ function renderApp() {
   disposeTradingChart();
   disposeTickerStrip();
   disposeZapSidePanel();
+  disposeWorkspaceViews();
   cleanupAppBar?.();
 
   document.title = 'GoPocket Terminal Zap';
@@ -82,7 +88,9 @@ function renderApp() {
   // singleton stays on DemoFeed until (unless) the probe succeeds.
   initMarketFeed().catch(() => {});
   initUseCases();
+  initTerminalLiveCharts();
   initSeamlessTrading();
+  initYouTubePopup();
 }
 
 let cleanupAppBar = null;

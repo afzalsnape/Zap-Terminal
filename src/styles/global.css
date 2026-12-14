@@ -204,3 +204,363 @@ ol {
     padding-right: 16px;
   }
 }
+
+
+/* ==========================================================================
+   Day Theme Component Overrides ([data-theme="day"])
+   ========================================================================== */
+[data-theme="day"] .navbar-pill {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(15, 23, 42, 0.09);
+  box-shadow: 0 10px 32px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="day"] .navbar__link {
+  color: #475569;
+}
+
+[data-theme="day"] .navbar__link:hover,
+[data-theme="day"] .gp-brand__zap {
+  color: #0f172a !important;
+}
+
+[data-theme="day"] .navbar__cta,
+[data-theme="day"] .hero-left__btn {
+  background: var(--brand);
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(107, 26, 255, 0.25);
+}
+
+[data-theme="day"] .navbar__cta:hover,
+[data-theme="day"] .hero-left__btn:hover {
+  background: var(--brand-2);
+}
+
+[data-theme="day"] .hero-bg__grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+}
+
+/* Soft pastel lavender glows in Day mode (no dark muddy clouds) */
+[data-theme="day"] .hero-bg__radial-top,
+[data-theme="day"] .hero-bg__radial-left,
+[data-theme="day"] .hero-bg__aura,
+[data-theme="day"] .wcu-glow {
+  background: radial-gradient(ellipse at center, rgba(107, 26, 255, 0.09) 0%, rgba(184, 146, 255, 0.05) 45%, transparent 72%);
+}
+
+[data-theme="day"] .hero-left__title {
+  color: #0f172a;
+}
+
+[data-theme="day"] .hero-left__pill {
+  background: rgba(107, 26, 255, 0.07);
+  border-color: rgba(107, 26, 255, 0.2);
+  color: #334155;
+}
+
+[data-theme="day"] .hero-left__pill-tag {
+  background: var(--brand);
+  color: #ffffff;
+  border-color: var(--brand);
+}
+
+[data-theme="day"] .hero-left__pill-text {
+  color: #334155;
+}
+
+[data-theme="day"] .section-badge {
+  background: linear-gradient(180deg, rgba(107, 26, 255, 0.1) 0%, rgba(237, 233, 254, 0.9) 100%);
+  border-color: rgba(107, 26, 255, 0.22);
+  color: #0f172a;
+}
+
+[data-theme="day"] .dot-grid {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.1) 1px, transparent 1px);
+}
+
+[data-theme="day"] .zap-card,
+[data-theme="day"] .wcu-tile,
+[data-theme="day"] .uc-item.is-active,
+[data-theme="day"] .st-card,
+[data-theme="day"] .cmp-table-wrap {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.09);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+}
+
+[data-theme="day"] .kf-section,
+[data-theme="day"] .wcu-section,
+[data-theme="day"] .uc-section,
+[data-theme="day"] .cmp-section,
+[data-theme="day"] .cta-section,
+[data-theme="day"] .footer,
+[data-theme="day"] .logo-strip {
+  background: var(--bg);
+}
+
+/* Key Features Day Mode */
+[data-theme="day"] .kf-card--highlight {
+  background: linear-gradient(180deg, #ffffff 0%, #ede9fe 65%, #ddd6fe 100%);
+  border-color: rgba(107, 26, 255, 0.28);
+  box-shadow: 0 14px 36px rgba(107, 26, 255, 0.1);
+}
+
+[data-theme="day"] .kf-scalper-label {
+  color: var(--brand);
+}
+
+[data-theme="day"] .wcu-chip {
+  background: linear-gradient(180deg, #ede9fe 0%, #ddd6fe 100%);
+  border-color: rgba(107, 26, 255, 0.35);
+  color: var(--brand);
+  box-shadow: 0 6px 20px rgba(107, 26, 255, 0.16);
+}
+
+[data-theme="day"] .wcu-chip svg {
+  stroke: var(--brand);
+}
+
+/* Use Cases Day Mode */
+[data-theme="day"] .uc-dashboard-frame {
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+}
+
+/* Seamless Trading Day Mode */
+[data-theme="day"] .st-section {
+  background: linear-gradient(180deg, #f8fafc 0%, #ede9fe 50%, #f8fafc 100%);
+}
+
+[data-theme="day"] .st-beacon-circle {
+  background: radial-gradient(circle, rgba(107, 26, 255, 0.18), #ede9fe);
+  box-shadow: 0 0 24px rgba(107, 26, 255, 0.22);
+}
+
+[data-theme="day"] .st-beacon-circle svg {
+  stroke: var(--brand);
+}
+
+[data-theme="day"] .st-coin__icon {
+  background: #ede9fe;
+  border-color: rgba(107, 26, 255, 0.25);
+  color: var(--brand);
+}
+
+[data-theme="day"] .st-boost-chip {
+  background: #ede9fe;
+  border-color: rgba(107, 26, 255, 0.25);
+  color: var(--brand);
+}
+
+[data-theme="day"] .st-trade-widget {
+  background: linear-gradient(180deg, #ffffff 0%, #f5f3ff 100%);
+  border-color: rgba(107, 26, 255, 0.3);
+  box-shadow: 0 18px 42px rgba(107, 26, 255, 0.14);
+}
+
+[data-theme="day"] .st-trade-box {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+[data-theme="day"] .st-trade-token {
+  background: #ede9fe;
+  color: var(--brand);
+}
+
+[data-theme="day"] .st-trade-widget__sub {
+  color: var(--brand);
+}
+
+[data-theme="day"] .st-swap-circle {
+  background: #ffffff;
+  color: var(--brand);
+}
+
+/* Compare Table Day Mode */
+[data-theme="day"] .cmp-th {
+  background: #f8fafc;
+  color: #0f172a;
+  border-bottom-color: #e2e8f0;
+}
+
+[data-theme="day"] .cmp-th--zap {
+  background: #f5f3ff;
+  border-left-color: rgba(107, 26, 255, 0.18);
+  border-right-color: rgba(107, 26, 255, 0.18);
+}
+
+[data-theme="day"] .cmp-td {
+  border-bottom-color: #f1f5f9;
+}
+
+[data-theme="day"] .cmp-td--label {
+  color: var(--brand);
+}
+
+[data-theme="day"] .cmp-td--zap {
+  color: #0f172a;
+  background: rgba(107, 26, 255, 0.03);
+  border-left-color: rgba(107, 26, 255, 0.14);
+  border-right-color: rgba(107, 26, 255, 0.14);
+}
+
+/* Final CTA Day Mode */
+[data-theme="day"] .cta-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f5f3ff 62%, #ede9fe 100%);
+  border-color: rgba(107, 26, 255, 0.24);
+  box-shadow: 0 20px 60px rgba(107, 26, 255, 0.12);
+}
+
+[data-theme="day"] .cta-bottom-glow {
+  background: radial-gradient(ellipse at 58% 100%, rgba(107, 26, 255, 0.24) 0%, rgba(184, 146, 255, 0.16) 45%, transparent 74%);
+}
+
+[data-theme="day"] .cta-btn {
+  background: var(--brand);
+  color: #ffffff;
+  box-shadow: 0 10px 26px rgba(107, 26, 255, 0.26);
+}
+
+/* Tilted Terminal Shadows in Day Mode */
+[data-theme="day"] .dp-layer--back,
+[data-theme="day"] .dp-layer--mid {
+  background: #e2e8f0;
+  border-color: rgba(107, 26, 255, 0.18);
+  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.12);
+}
+
+[data-theme="day"] .dp-layer--front,
+[data-theme="day"] .zap-dash {
+  box-shadow: 0 22px 60px rgba(15, 23, 42, 0.14), 0 0 36px rgba(107, 26, 255, 0.1);
+}
+
+[data-theme="day"] .dp-perspective-root::after {
+  box-shadow: 0 0 40px rgba(107, 26, 255, 0.16), 0 20px 50px rgba(15, 23, 42, 0.12);
+}
+
+[data-theme="day"] .dp-scroll-hint {
+  color: #475569;
+}
+
+
+[data-theme="day"] .kf-workspace-ui,
+[data-theme="day"] .kf-indicator-ui,
+[data-theme="day"] .kf-trade-chart-ui,
+[data-theme="day"] .kf-watchlist-ui {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+[data-theme="day"] .kf-workspace-ui *,
+[data-theme="day"] .kf-indicator-ui *,
+[data-theme="day"] .kf-trade-chart-ui *,
+[data-theme="day"] .kf-watchlist-ui * {
+  color: #334155;
+}
+
+
+/* KeyFeatures inner charts, order ticket & tool chips in Day Mode */
+[data-theme="day"] .kf-mini-chart,
+[data-theme="day"] .kf-mini-chart--primary,
+[data-theme="day"] .kf-mini-chart--secondary {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+[data-theme="day"] .kf-chart-gridline {
+  stroke: rgba(15, 23, 42, 0.08) !important;
+}
+
+[data-theme="day"] .kf-order-ticket {
+  background: #ffffff !important;
+  border-color: rgba(107, 26, 255, 0.35) !important;
+  color: #0f172a !important;
+  box-shadow: 0 8px 24px rgba(107, 26, 255, 0.14) !important;
+}
+
+[data-theme="day"] .kf-order-ticket span,
+[data-theme="day"] .kf-order-ticket strong {
+  color: #0f172a !important;
+}
+
+[data-theme="day"] .kf-tool-chip {
+  background: #ffffff !important;
+  border-color: rgba(107, 26, 255, 0.28) !important;
+  color: var(--brand) !important;
+  box-shadow: 0 8px 22px rgba(107, 26, 255, 0.14) !important;
+}
+
+[data-theme="day"] .kf-tool-chip svg {
+  stroke: var(--brand) !important;
+}
+
+[data-theme="day"] .kf-tool-orbit {
+  border-color: rgba(107, 26, 255, 0.22) !important;
+}
+
+/* Real-World Use Cases TerminalDashboard in Day Mode */
+[data-theme="day"] .td-shell {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.1) !important;
+}
+
+[data-theme="day"] .td-topbar {
+  background: #f8fafc !important;
+  border-bottom-color: #e2e8f0 !important;
+}
+
+[data-theme="day"] .td-tab {
+  color: #64748b !important;
+}
+
+[data-theme="day"] .td-tab.is-active {
+  color: #0f172a !important;
+  border-bottom-color: var(--brand) !important;
+}
+
+[data-theme="day"] .td-pill-select,
+[data-theme="day"] .td-index-card,
+[data-theme="day"] .td-chart-pane,
+[data-theme="day"] .td-setup-pane,
+[data-theme="day"] .td-input,
+[data-theme="day"] .td-order-tab,
+[data-theme="day"] .td-order-types button,
+[data-theme="day"] .td-stepper {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+[data-theme="day"] .td-stats-strip {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+[data-theme="day"] .td-user,
+[data-theme="day"] .td-index-price,
+[data-theme="day"] .td-stat__val,
+[data-theme="day"] .td-pair,
+[data-theme="day"] .td-setup-title,
+[data-theme="day"] .td-history-mini__row {
+  color: #0f172a !important;
+}
+
+[data-theme="day"] .td-index-name,
+[data-theme="day"] .td-stat__label,
+[data-theme="day"] .td-field__label,
+[data-theme="day"] .td-timeframes button {
+  color: #64748b !important;
+}
+
+[data-theme="day"] .td-order-tab.is-active,
+[data-theme="day"] .td-order-types .is-active,
+[data-theme="day"] .td-timeframes .is-active {
+  background: rgba(107, 26, 255, 0.12) !important;
+  border-color: rgba(107, 26, 255, 0.4) !important;
+  color: var(--brand) !important;
+}
