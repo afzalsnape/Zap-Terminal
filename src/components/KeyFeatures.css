@@ -50,18 +50,6 @@
   gap: 20px;
 }
 
-.kf-row-extra {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-}
-
-@media (max-width: 960px) {
-  .kf-row-extra {
-    grid-template-columns: 1fr;
-  }
-}
-
 .kf-card {
   border-radius: var(--radius-card-lg);
   padding: 28px 28px 0;
