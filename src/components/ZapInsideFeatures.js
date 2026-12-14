@@ -1,11 +1,16 @@
 import { SectionBadge } from './Icons.js';
 
+import { SectionBadge } from './Icons.js';
+
 const ZAP_FEATURES = [
+  // Featured large bubble
   {
     title: 'Bar Replay',
     desc: 'Rewind and replay price action bar-by-bar.',
     icon: `<path stroke="#22c55e" stroke-width="2.5" fill="none" d="M6 12L10 8L14 14L18 6"/><circle cx="14" cy="14" r="2" fill="#22c55e"/>`,
+    featured: true,
   },
+  // Small bubbles
   {
     title: 'Smart Exit',
     desc: 'Automated exit signals with trailing stops.',
@@ -72,17 +77,14 @@ export function ZapInsideFeatures() {
           </p>
         </div>
 
-        <div class="zif-grid">
+        <div class="zif-bubbles">
           ${ZAP_FEATURES.map(
             (f) => `
-            <article class="zif-card${f.highlight ? ' zif-card--highlight' : ''}" title="${f.title}">
-              <div class="zif-card__icon">
-                <svg width="34" height="34" viewBox="0 0 24 24">${f.icon}</svg>
+            <article class="zif-bubble${f.featured ? ' zif-bubble--featured' : ''}${f.highlight ? ' zif-bubble--highlight' : ''}" title="${f.title}">
+              <div class="zif-bubble__icon">
+                <svg width="28" height="28" viewBox="0 0 24 24">${f.icon}</svg>
               </div>
-              <div class="zif-card__text">
-                <h3 class="zif-card__title">${f.title}</h3>
-                <p class="zif-card__desc">${f.desc}</p>
-              </div>
+              <div class="zif-bubble__label">${f.title}</div>
             </article>
           `
           ).join('')}
