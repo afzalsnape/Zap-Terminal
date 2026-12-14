@@ -3,48 +3,59 @@ import { SectionBadge } from './Icons.js';
 const ZAP_FEATURES = [
   {
     title: 'Bar Replay',
-    desc: 'Rewind and replay price action bar-by-bar to study setups and refine entries.',
+    desc: 'Rewind and replay price action bar-by-bar.',
+    icon: `<path stroke="#22c55e" stroke-width="2.5" fill="none" d="M6 12L10 8L14 14L18 6"/><circle cx="14" cy="14" r="2" fill="#22c55e"/>`,
   },
   {
     title: 'Smart Exit',
-    desc: 'Automated exit signals with trailing stops and profit targets to protect gains.',
+    desc: 'Automated exit signals with trailing stops.',
+    icon: `<path stroke="#ef4444" stroke-width="2.5" fill="none" d="M8 6L12 10L16 6M12 10L12 18"/><circle cx="12" cy="10" r="2" fill="#ef4444"/>`,
   },
   {
     title: 'Chart Analysis',
-    desc: 'In-depth technical chart patterns, trend lines, and key level annotations.',
+    desc: 'In-depth technical chart patterns.',
+    icon: `<path stroke="#22c55e" stroke-width="2.5" fill="none" d="M6 14L10 10L14 16L18 6"/><path stroke="#22c55e" stroke-width="2" fill="none" d="M4 16H20"/>`,
   },
   {
     title: 'Technical Indicators',
-    desc: 'EMA, RSI, MACD, Bollinger Bands and more built into every chart view.',
+    desc: 'EMA, RSI, MACD, Bollinger Bands.',
+    icon: `<path stroke="#a855f7" stroke-width="2.5" fill="none" d="M6 18L10 12L14 18L18 12"/><circle cx="10" cy="12" r="1.5" fill="#a855f7"/><circle cx="14" cy="18" r="1.5" fill="#a855f7"/>`,
     highlight: true,
   },
   {
     title: 'Market Trend Analysis',
-    desc: 'Real-time trend detection across NSE, BSE and MCX with strength scoring.',
+    desc: 'Real-time trend detection across NSE, BSE, MCX.',
+    icon: `<path stroke="#22c55e" stroke-width="2.5" fill="none" d="M6 12L10 8L14 12L18 8"/><path stroke="#ef4444" stroke-width="2" fill="none" d="M6 8L18 8"/>`,
   },
   {
     title: 'Strategy Tester',
-    desc: 'Backtest trading strategies against historical data with performance metrics.',
+    desc: 'Backtest trading strategies historically.',
+    icon: `<path stroke="#ef4444" stroke-width="2.5" fill="none" d="M6 6H18V18H6Z"/><path stroke="#22c55e" stroke-width="2" fill="none" d="M8 8L12 12L16 8"/>`,
   },
   {
     title: 'Pine Script',
-    desc: 'Custom strategy scripts and indicators powered by Pine Script compatibility.',
+    desc: 'Custom strategy scripts and indicators.',
+    icon: `<path stroke="#22c55e" stroke-width="2.5" fill="none" d="M6 6L6 18L18 18L18 6"/><path stroke="#ef4444" stroke-width="2" fill="none" d="M10 10L14 10L14 14"/>`,
   },
   {
     title: 'Portfolio Simulation',
-    desc: 'Paper-trade and simulate portfolio performance before deploying real capital.',
+    desc: 'Paper-trade and simulate portfolio performance.',
+    icon: `<path stroke="#a855f7" stroke-width="2.5" fill="none" d="M6 14L12 8L18 14"/><path stroke="#22c55e" stroke-width="2" fill="none" d="M6 8L18 8M6 18L18 18"/>`,
   },
   {
     title: 'Historical Analysis',
-    desc: 'Deep-dive into past market data with advanced charting and study tools.',
+    desc: 'Deep-dive into past market data.',
+    icon: `<path stroke="#ef4444" stroke-width="2.5" fill="none" d="M6 16L10 12L14 16L18 12"/><circle cx="10" cy="12" r="2" fill="#ef4444"/>`,
   },
   {
     title: 'Multi Chart Layout',
-    desc: 'Arrange multiple instrument charts side-by-side in custom grid layouts.',
+    desc: 'Arrange multiple charts side-by-side.',
+    icon: `<path stroke="#22c55e" stroke-width="2.5" fill="none" d="M6 6H12V12H6ZM14 6H20V12H14ZM6 14H12V20H6ZM14 14H20V20H14Z"/>`,
   },
   {
     title: 'Multiple Timeframes',
-    desc: 'Switch seamlessly between 1m, 5m, 15m, 1H, 1D and beyond on any symbol.',
+    desc: '1m, 5m, 15m, 1H, 1D and beyond.',
+    icon: `<path stroke="#a855f7" stroke-width="2.5" fill="none" d="M6 14L10 10L14 14L18 10"/><path stroke="#22c55e" stroke-width="2" fill="none" d="M6 10L18 10"/>`,
     highlight: true,
   },
 ];
@@ -64,7 +75,10 @@ export function ZapInsideFeatures() {
         <div class="zif-grid">
           ${ZAP_FEATURES.map(
             (f) => `
-            <article class="zif-card${f.highlight ? ' zif-card--highlight' : ''}">
+            <article class="zif-card${f.highlight ? ' zif-card--highlight' : ''}" title="${f.title}">
+              <div class="zif-card__icon">
+                <svg width="34" height="34" viewBox="0 0 24 24">${f.icon}</svg>
+              </div>
               <div class="zif-card__text">
                 <h3 class="zif-card__title">${f.title}</h3>
                 <p class="zif-card__desc">${f.desc}</p>
