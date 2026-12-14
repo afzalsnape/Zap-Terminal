@@ -16,6 +16,7 @@ const ZAP_FEATURES = [
   {
     title: 'Technical Indicators',
     desc: 'EMA, RSI, MACD, Bollinger Bands and more built into every chart view.',
+    highlight: true,
   },
   {
     title: 'Market Trend Analysis',
@@ -44,6 +45,7 @@ const ZAP_FEATURES = [
   {
     title: 'Multiple Timeframes',
     desc: 'Switch seamlessly between 1m, 5m, 15m, 1H, 1D and beyond on any symbol.',
+    highlight: true,
   },
 ];
 
@@ -62,7 +64,7 @@ export function ZapInsideFeatures() {
         <div class="zif-grid">
           ${ZAP_FEATURES.map(
             (f) => `
-            <article class="zif-card">
+            <article class="zif-card${f.highlight ? ' zif-card--highlight' : ''}">
               <div class="zif-card__text">
                 <h3 class="zif-card__title">${f.title}</h3>
                 <p class="zif-card__desc">${f.desc}</p>
