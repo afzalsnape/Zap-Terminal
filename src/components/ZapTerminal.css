@@ -850,6 +850,45 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.04);
 }
 
+.md-ltp {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--zd-text, #0f172a);
+  margin-bottom: 6px;
+}
+
+.md-table td {
+  position: relative;
+}
+
+.md-cell {
+  position: relative;
+  overflow: hidden;
+}
+
+.md-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.md-bar--bid {
+  background: var(--market-up, #22c55e);
+}
+
+.md-bar--ask {
+  background: var(--market-down, #ef4444);
+  left: auto;
+  right: 0;
+}
+
+.md-spread {
+  margin-top: 7px;
+  font-size: 9.5px;
+  color: var(--zd-muted);
+}
+
 .zap-panel__demo-note {
   margin-top: 9px;
   font-size: 9px;

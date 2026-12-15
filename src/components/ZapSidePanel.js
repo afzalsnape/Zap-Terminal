@@ -57,7 +57,7 @@ export function ZapSidePanel() {
       <nav class="zap-rail" aria-label="Terminal panels" id="zap-rail">
         ${RAIL.map(
           (r, i) => `
-          <button type="button" class="zap-rail__btn ${i === 0 ? 'is-active' : ''}" ${i === 0 ? `data-panel="${r.key}"` : `data-locked-feature="${r.label}"`} aria-label="${r.label}" data-tip="${r.label}" aria-pressed="${i === 0}">${r.icon}</button>`
+          <button type="button" class="zap-rail__btn ${i === 0 ? 'is-active' : ''}" ${i === 0 || r.key === 'depth' ? `data-panel="${r.key}"` : `data-locked-feature="${r.label}"`} aria-label="${r.label}" data-tip="${r.label}" aria-pressed="${i === 0}">${r.icon}</button>`
         ).join('')}
       </nav>
 
@@ -157,7 +157,44 @@ export function initZapSidePanel() {
   const listEl = side.querySelector('#wl-list');
 
   /* ---------- Rail switching ---------- */
+  const renderDepthPanel = () => {
+    const sym = state.activeSymbol;
+    const meta = SYMBOLS[sym];
+    if (!meta) return;
+    const ltp = state.lasts.get(sym) ?? meta.base;
+    const tick = ltp >= meta.prevClose ? 0.05 : 0.05;
+    const levels = [];
+    for (let i = 0; i < 5; i++) {
+      levels.push({
+        bid: ltp - tick * (i + 1),
+        bidQty: Math.round(400 + Math.random() * 2400),
+        ask: ltp + tick * (i + 1),
+        askQty: Math.round(400 + Math.random() * 2400),
+      });
+    }
+    const maxQty = Math.max(...levels.flatMap((l) => [l.bidQty, l.askQty]), 1);
+    demoPanel.innerHTML = `
+      <div class="zap-panel__demo-title">Market depth · ${sym}</div>
+      <div class="md-ltp mono">${fmt.format(ltp)} <span class="${ltp >= meta.prevClose ? 'is-up' : 'is-down'}">${ltp >= meta.prevClose ? '+' : ''}${fmt.format(ltp - meta.prevClose)}</span></div>
+      <table class="zap-panel__table mono md-table">
+        <thead><tr><th>Bid Qty</th><th>Bid</th><th>Ask</th><th>Ask Qty</th></tr></thead>
+        <tbody>
+          ${levels.map((l) => `
+            <tr>
+              <td class="md-cell"><span class="md-bar md-bar--bid" style="width:${(l.bidQty / maxQty) * 100}%"></span>${fmtVol.format(l.bidQty)}</td>
+              <td class="is-up">${fmt.format(l.bid)}</td>
+              <td class="is-down">${fmt.format(l.ask)}</td>
+              <td class="md-cell"><span class="md-bar md-bar--ask" style="width:${(l.askQty / maxQty) * 100}%"></span>${fmtVol.format(l.askQty)}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+      <div class="md-spread mono">Spread ${fmt.format(levels[0].ask - levels[0].bid)}</div>
+      <p class="zap-panel__demo-note">Five-level demo depth — quantities are illustrative.</p>
+    `;
+  };
+
   const renderDemoPanel = (key) => {
+    if (key === 'depth') { renderDepthPanel(); return; }
     const demo = DEMO_PANELS[key];
     if (!demo) return;
     demoPanel.innerHTML = `
@@ -351,6 +388,7 @@ export function initZapSidePanel() {
     });
     updateFooter();
     updateQuote(tick);
+    if (!demoPanel.hidden && demoPanel.querySelector('.md-table')) renderDepthPanel();
   }
 
   /* ---------- Watchlist UI events ---------- */
@@ -388,7 +426,38 @@ export function initZapSidePanel() {
     }
   });
 
+  // Keyboard navigation for watchlist sub-tabs
+  on(side.querySelector('.wl__tabs'), 'keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+    const tabs = [...side.querySelectorAll('[data-wl-tab]')];
+    const idx = tabs.indexOf(document.activeElement);
+    if (idx === -1) return;
+    e.preventDefault();
+    let next = null;
+    if (e.key === 'ArrowRight') next = tabs[(idx + 1) % tabs.length];
+    else if (e.key === 'ArrowLeft') next = tabs[(idx - 1 + tabs.length) % tabs.length];
+    else if (e.key === 'Home') next = tabs[0];
+    else if (e.key === 'End') next = tabs[tabs.length - 1];
+    if (next) { next.focus(); next.click(); }
+  });
+
   on(listEl, 'keydown', (e) => {
+    const rows = [...(listEl.querySelectorAll('[data-wl-row]'))];
+    const cur = e.target.closest('[data-wl-row]');
+    if (cur) {
+      const idx = rows.indexOf(cur);
+      let target = null;
+      if (e.key === 'ArrowDown') target = rows[Math.min(rows.length - 1, idx + 1)];
+      else if (e.key === 'ArrowUp') target = rows[Math.max(0, idx - 1)];
+      else if (e.key === 'Home') target = rows[0];
+      else if (e.key === 'End') target = rows[rows.length - 1];
+      if (target) {
+        e.preventDefault();
+        target.focus();
+        setActiveSymbol(target.getAttribute('data-wl-row'), true);
+        return;
+      }
+    }
     if (e.key !== 'Enter' && e.key !== ' ') return;
     const row = e.target.closest('[data-wl-row]');
     if (!row) return;

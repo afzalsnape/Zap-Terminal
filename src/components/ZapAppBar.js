@@ -1,5 +1,6 @@
 import { GoPocketLogo } from './Icons.js';
 import { activateWorkspaceTab } from './ZapWorkspaceViews.js';
+import { loadPrefs, savePrefs } from '../feed/prefs.js';
 
 const WORKSPACE_TABS = [
   'Options desk',
@@ -112,11 +113,50 @@ export function initZapAppBar() {
       dash.querySelectorAll('[data-workspace-tab]').forEach((b) => {
         b.classList.remove('is-active');
         b.setAttribute('aria-selected', 'false');
+        b.tabIndex = -1;
       });
       tabBtn.classList.add('is-active');
       tabBtn.setAttribute('aria-selected', 'true');
-      activateWorkspaceTab(tabBtn.getAttribute('data-workspace-tab'));
+      tabBtn.tabIndex = 0;
+      const tab = tabBtn.getAttribute('data-workspace-tab');
+      savePrefs({ workspaceTab: tab });
+      activateWorkspaceTab(tab);
     });
+  });
+
+  // Restore saved workspace tab
+  const savedTab = loadPrefs({}).workspaceTab;
+  if (savedTab && savedTab !== 'NSE') {
+    const tabBtn = dash.querySelector(`[data-workspace-tab="${savedTab}"]`);
+    if (tabBtn) tabBtn.click();
+  }
+
+  // Keyboard navigation for workspace tabs (roving tabindex pattern)
+  const tabList = dash.querySelector('#zap-tabs');
+  const syncTabbable = () => {
+    dash.querySelectorAll('[data-workspace-tab]').forEach((b) => {
+      b.tabIndex = b.classList.contains('is-active') ? 0 : -1;
+    });
+  };
+  syncTabbable();
+  on(tabList, 'keydown', (e) => {
+    const tabs = [...dash.querySelectorAll('[data-workspace-tab]')];
+    const idx = tabs.indexOf(document.activeElement);
+    if (idx === -1) return;
+    let next = null;
+    if (e.key === 'ArrowRight') next = tabs[(idx + 1) % tabs.length];
+    else if (e.key === 'ArrowLeft') next = tabs[(idx - 1 + tabs.length) % tabs.length];
+    else if (e.key === 'Home') next = tabs[0];
+    else if (e.key === 'End') next = tabs[tabs.length - 1];
+    if (next) {
+      e.preventDefault();
+      next.focus();
+      next.click();
+      syncTabbable();
+    }
+  });
+  dash.querySelectorAll('[data-workspace-tab]').forEach((b) => {
+    on(b, 'focus', syncTabbable);
   });
 
   // Locked feature popover ("Available in Zap terminal")

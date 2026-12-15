@@ -4,7 +4,6 @@
  * Hero mode: live candles + live market data only (no indicators, drawings, replay, backtest).
  * ========================================================================== */
 
-import { createChart, CrosshairMode, PriceScaleMode } from 'lightweight-charts';
 import {
   feed,
   SYMBOLS,
@@ -14,6 +13,7 @@ import {
   RANGES,
   RANGE_VISIBLE,
 } from '../feed/DataFeed.js';
+import { loadPrefs, savePrefs } from '../feed/prefs.js';
 
 const priceFmt = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmt = (v) => (Number.isFinite(v) ? priceFmt.format(v) : '—');
@@ -88,7 +88,7 @@ export function TradingChart() {
             </div>
           </div>
 
-          <button type="button" class="lwc-icon-btn" data-locked-feature="Compare" title="Compare" aria-label="Compare symbols">
+          <button type="button" class="lwc-icon-btn" id="lwc-compare-btn" title="Compare with BANKNIFTY (%)" aria-label="Compare with BANKNIFTY" aria-pressed="false">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
           </button>
 
@@ -105,10 +105,18 @@ export function TradingChart() {
             <span>Indicators</span>
           </button>
 
-          <button type="button" class="lwc-tool-btn" data-locked-feature="Tools" aria-label="Tools">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-            <span>Tools</span>
-          </button>
+          <div class="lwc-dd-wrap">
+            <button type="button" class="lwc-tool-btn" id="lwc-tools-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Drawing tools">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+              <span>Tools</span>
+            </button>
+            <div class="lwc-popover" id="lwc-tools-menu" hidden role="menu" aria-label="Drawing tools">
+              <button type="button" role="menuitem" data-draw-tool="hline">Horizontal Line</button>
+              <button type="button" role="menuitem" data-draw-tool="trend">Trend Line</button>
+              <button type="button" role="menuitem" data-draw-tool="ruler">Ruler (measure)</button>
+              <button type="button" role="menuitem" data-draw-tool="clear">Clear Drawings</button>
+            </div>
+          </div>
         </div>
 
         <div class="lwc-toolbar__right">
@@ -156,6 +164,8 @@ export function TradingChart() {
         </button>
 
         <div class="lwc-canvas-host" id="lwc-canvas-host"></div>
+        <svg class="lwc-draw-svg" id="lwc-draw-svg" aria-hidden="true"></svg>
+        <div class="lwc-draw-hint mono" id="lwc-draw-hint" hidden></div>
       </div>
 
       <!-- Positions Bar (zeros with tooltip) -->
@@ -183,7 +193,18 @@ export function TradingChart() {
         </div>
 
         <div class="lwc-bottom-mid">
-          <button type="button" class="lwc-tool-btn" data-locked-feature="Replay">Replay</button>
+          <button type="button" class="lwc-tool-btn" id="lwc-replay-btn">Replay</button>
+          <span class="lwc-replay-controls" id="lwc-replay-controls" hidden>
+            <button type="button" class="lwc-icon-btn" id="lwc-replay-play" aria-label="Play/Pause replay">▶</button>
+            <select class="lwc-select" id="lwc-replay-speed" aria-label="Replay speed">
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+              <option value="5">5×</option>
+            </select>
+            <span class="lwc-replay-progress mono" id="lwc-replay-progress">0/0</span>
+            <button type="button" class="lwc-icon-btn" id="lwc-replay-exit" aria-label="Exit replay">×</button>
+          </span>
           <button type="button" class="lwc-icon-btn" data-locked-feature="Undo" aria-label="Undo">↶</button>
           <button type="button" class="lwc-icon-btn" data-locked-feature="Redo" aria-label="Redo">↷</button>
         </div>
@@ -207,12 +228,16 @@ export function disposeTradingChart() {
   activeDispose = null;
 }
 
-export function initTradingChart() {
+export async function initTradingChart() {
   disposeTradingChart();
 
   const host = document.getElementById('lwc-canvas-host');
   const stage = document.getElementById('lwc-stage');
   if (!host || !stage) return;
+
+  // Lazy-load the heavy chart library only when the chart initializes
+  const { createChart, CrosshairMode, PriceScaleMode } = await import('lightweight-charts');
+  if (!document.getElementById('lwc-canvas-host')) return;
 
   const cleanups = [];
   const on = (el, ev, fn, opts) => {
@@ -221,9 +246,10 @@ export function initTradingChart() {
     cleanups.push(() => el.removeEventListener(ev, fn, opts));
   };
 
-  let symbol = 'NIFTY';
-  let timeframe = '5m';
-  let range = '1D';
+  const prefs = loadPrefs({ symbol: 'NIFTY', timeframe: '5m', range: '1D' });
+  let symbol = prefs.symbol || 'NIFTY';
+  let timeframe = prefs.timeframe || '5m';
+  let range = prefs.range || '1D';
   let chartType = 'candles';
   let exchangeFilter = 'NSE';
   let autoFollow = true;
@@ -231,6 +257,21 @@ export function initTradingChart() {
   let sub = null;
   let chart = null;
   let series = null;
+  // Replay state
+  let replayActive = false;
+  let replayPlaying = false;
+  let replayIndex = 0;
+  let replayTimer = null;
+  let replaySpeed = 1;
+  let allBars = [];
+  // Compare state
+  let compareActive = false;
+  let compareSeries = null;
+  let compareBars = [];
+  // Drawing state
+  let drawTool = null;
+  let drawPoints = [];
+  let drawings = [];
 
   chart = createChart(host, {
     width: host.clientWidth || 720,
@@ -373,6 +414,7 @@ export function initTradingChart() {
     symbol = nextSym;
     timeframe = nextTf;
     range = nextRange;
+    savePrefs({ symbol, timeframe, range });
 
     const symLabel = document.getElementById('lwc-sym-label');
     const symBadge = document.getElementById('lwc-sym-badge');
@@ -380,6 +422,8 @@ export function initTradingChart() {
     if (symBadge) symBadge.textContent = symbol[0];
 
     sub?.unsubscribe?.();
+    if (replayActive) exitReplay();
+    if (compareActive) toggleCompare();
     const raw = feed.getHistory(symbol, timeframe, range);
     bars = raw.map((b) => ({
       time: Math.floor(b.timestamp / 1000),
@@ -396,11 +440,12 @@ export function initTradingChart() {
       seen.add(b.time);
       return true;
     });
+    allBars = [...bars];
 
     applySeriesData();
 
     sub = feed.subscribe(symbol, timeframe, (tick) => {
-      if (!series || !bars.length) return;
+      if (!series || !bars.length || replayActive) return;
       const t = Math.floor(tick.timestamp / 1000);
       const nextBar = { time: t, open: tick.open, high: tick.high, low: tick.low, close: tick.close };
       const last = bars[bars.length - 1];
@@ -426,8 +471,212 @@ export function initTradingChart() {
     });
   }
 
+  // Bar Replay
+  function startReplay() {
+    if (!allBars.length) return;
+    replayActive = true;
+    replayIndex = Math.min(50, allBars.length - 1);
+    replayPlaying = false;
+    const controls = document.getElementById('lwc-replay-controls');
+    const replayBtn = document.getElementById('lwc-replay-btn');
+    if (controls) controls.hidden = false;
+    if (replayBtn) replayBtn.classList.add('is-active');
+    updateReplayDisplay();
+    updateReplayProgress();
+  }
+
+  function exitReplay() {
+    replayActive = false;
+    replayPlaying = false;
+    if (replayTimer) { clearInterval(replayTimer); replayTimer = null; }
+    const controls = document.getElementById('lwc-replay-controls');
+    const replayBtn = document.getElementById('lwc-replay-btn');
+    const playBtn = document.getElementById('lwc-replay-play');
+    if (controls) controls.hidden = true;
+    if (replayBtn) replayBtn.classList.remove('is-active');
+    if (playBtn) playBtn.textContent = '▶';
+    bars = [...allBars];
+    applySeriesData();
+    // Resubscribe to live feed
+    sub?.unsubscribe?.();
+    sub = feed.subscribe(symbol, timeframe, (tick) => {
+      if (!series || !bars.length || replayActive) return;
+      const t = Math.floor(tick.timestamp / 1000);
+      const nextBar = { time: t, open: tick.open, high: tick.high, low: tick.low, close: tick.close };
+      const last = bars[bars.length - 1];
+      if (t === last.time) bars[bars.length - 1] = nextBar;
+      else if (t > last.time) bars.push(nextBar);
+      if (chartType === 'line' || chartType === 'area') series.update({ time: nextBar.time, value: nextBar.close });
+      else if (chartType === 'heikin') { const ha = toHeikinAshi(bars.slice(-2)); series.update(ha[ha.length - 1]); }
+      else series.update(nextBar);
+      if (autoFollow) chart.timeScale().scrollToRealTime();
+      updateOhlcHeader(nextBar);
+    });
+  }
+
+  function updateReplayDisplay() {
+    bars = allBars.slice(0, replayIndex + 1);
+    applySeriesData();
+  }
+
+  function updateReplayProgress() {
+    const el = document.getElementById('lwc-replay-progress');
+    if (el) el.textContent = `${replayIndex + 1}/${allBars.length}`;
+  }
+
+  function advanceReplay() {
+    if (replayIndex >= allBars.length - 1) {
+      replayPlaying = false;
+      const playBtn = document.getElementById('lwc-replay-play');
+      if (playBtn) playBtn.textContent = '▶';
+      if (replayTimer) { clearInterval(replayTimer); replayTimer = null; }
+      return;
+    }
+    replayIndex++;
+    updateReplayDisplay();
+    updateReplayProgress();
+  }
+
+  function toggleReplayPlay() {
+    replayPlaying = !replayPlaying;
+    const playBtn = document.getElementById('lwc-replay-play');
+    if (playBtn) playBtn.textContent = replayPlaying ? '⏸' : '▶';
+    if (replayTimer) { clearInterval(replayTimer); replayTimer = null; }
+    if (replayPlaying) {
+      const interval = 800 / replaySpeed;
+      replayTimer = setInterval(advanceReplay, interval);
+    }
+  }
+
+  // Compare (BANKNIFTY overlay in % mode)
+  function toPctSeries(barsArr) {
+    if (!barsArr.length) return [];
+    const base = barsArr[0].close;
+    return barsArr.map((b) => ({ time: b.time, value: ((b.close - base) / base) * 100 }));
+  }
+
+  function toggleCompare() {
+    const btn = document.getElementById('lwc-compare-btn');
+    compareActive = !compareActive;
+    if (btn) btn.setAttribute('aria-pressed', String(compareActive));
+    if (compareActive) {
+      // Load BANKNIFTY data and create overlay series
+      const raw = feed.getHistory('BANKNIFTY', timeframe, range);
+      compareBars = raw.map((b) => ({ time: Math.floor(b.timestamp / 1000), close: b.close }));
+      const seen = new Set();
+      compareBars = compareBars.filter((b) => { if (seen.has(b.time)) return false; seen.add(b.time); return true; });
+      if (compareSeries) { chart.removeSeries(compareSeries); compareSeries = null; }
+      compareSeries = chart.addLineSeries({
+        color: '#6b1aff',
+        lineWidth: 2,
+        priceScaleId: 'compare',
+        priceLineVisible: false,
+        lastValueVisible: true,
+        crosshairMarkerVisible: true,
+      });
+      chart.priceScale('compare').applyOptions({ visible: true, scaleMargins: { top: 0.75, bottom: 0.05 } });
+      compareSeries.setData(toPctSeries(compareBars));
+      chart.priceScale('right').applyOptions({ scaleMargins: { top: 0.05, bottom: 0.25 } });
+    } else {
+      if (compareSeries) { chart.removeSeries(compareSeries); compareSeries = null; }
+      chart.priceScale('right').applyOptions({ scaleMargins: { top: 0.05, bottom: 0.05 } });
+      try { chart.removePriceScale('compare'); } catch { /* ignore */ }
+    }
+  }
+
+  // Drawing tools (SVG overlay)
+  const drawSvg = document.getElementById('lwc-draw-svg');
+  const drawHint = document.getElementById('lwc-draw-hint');
+
+  function setDrawTool(tool) {
+    drawTool = tool;
+    drawPoints = [];
+    if (drawHint) {
+      if (!tool) { drawHint.hidden = true; }
+      else {
+        drawHint.hidden = false;
+        drawHint.textContent = tool === 'hline' ? 'Click chart to place horizontal line · Esc to cancel' : 'Click two points · Esc to cancel';
+      }
+    }
+    if (drawSvg) drawSvg.style.pointerEvents = tool ? 'none' : 'none';
+    host.style.cursor = tool ? 'crosshair' : '';
+  }
+
+  function renderDrawings() {
+    if (!drawSvg || !series) return;
+    const w = host.clientWidth;
+    const h = host.clientHeight;
+    drawSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    drawSvg.style.width = `${w}px`;
+    drawSvg.style.height = `${h}px`;
+    let html = '';
+    drawings.forEach((d) => {
+      if (d.type === 'hline') {
+        const y = series.priceToCoordinate(d.price);
+        if (y === null || y === undefined) return;
+        html += `<line x1="0" y1="${y}" x2="${w}" y2="${y}" stroke="#6b1aff" stroke-width="1.5" stroke-dasharray="6,4"/><text x="${w - 8}" y="${y - 6}" text-anchor="end" fill="#6b1aff" font-size="10" font-family="JetBrains Mono">${fmt(d.price)}</text>`;
+      } else if (d.type === 'trend' || d.type === 'ruler') {
+        const x1 = chart.timeScale().timeToCoordinate(d.p1.time);
+        const y1 = series.priceToCoordinate(d.p1.price);
+        const x2 = chart.timeScale().timeToCoordinate(d.p2.time);
+        const y2 = series.priceToCoordinate(d.p2.price);
+        if ([x1, y1, x2, y2].some((v) => v === null || v === undefined)) return;
+        const color = d.type === 'ruler' ? '#089981' : '#6b1aff';
+        html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="1.5"/><circle cx="${x1}" cy="${y1}" r="3.5" fill="${color}"/><circle cx="${x2}" cy="${y2}" r="3.5" fill="${color}"/>`;
+        if (d.type === 'ruler') {
+          const diff = d.p2.price - d.p1.price;
+          const pct = d.p1.price ? (diff / d.p1.price) * 100 : 0;
+          const mx = (x1 + x2) / 2;
+          const my = Math.min(y1, y2) - 10;
+          html += `<rect x="${mx - 52}" y="${my - 14}" width="104" height="16" rx="3" fill="#131722"/><text x="${mx}" y="${my - 2}" text-anchor="middle" fill="#ffffff" font-size="9.5" font-family="JetBrains Mono">${diff >= 0 ? '+' : ''}${fmt(diff)} (${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)</text>`;
+        }
+      }
+    });
+    // Preview point
+    if (drawPoints.length === 1 && drawTool && drawTool !== 'hline') {
+      const x = chart.timeScale().timeToCoordinate(drawPoints[0].time);
+      const y = series.priceToCoordinate(drawPoints[0].price);
+      if (x !== null && y !== null) html += `<circle cx="${x}" cy="${y}" r="4" fill="none" stroke="#6b1aff" stroke-width="1.5"/>`;
+    }
+    drawSvg.innerHTML = html;
+  }
+
+  function clearDrawings() {
+    drawings = [];
+    drawPoints = [];
+    renderDrawings();
+  }
+
+  function onChartClick(param) {
+    if (!drawTool || !param || !param.time || !series) return;
+    const price = series.coordinateToPrice(param.point.y);
+    if (price === null || price === undefined) return;
+    const time = param.time;
+    if (drawTool === 'hline') {
+      drawings.push({ type: 'hline', price });
+      renderDrawings();
+      setDrawTool(null);
+    } else {
+      drawPoints.push({ time, price });
+      if (drawPoints.length === 2) {
+        drawings.push({ type: drawTool, p1: drawPoints[0], p2: drawPoints[1] });
+        drawPoints = [];
+        renderDrawings();
+        setDrawTool(null);
+      } else {
+        renderDrawings();
+      }
+    }
+  }
+
   createActiveSeries();
   loadSymbol(symbol, timeframe, range);
+  // Sync UI to saved prefs
+  const tfSel = document.getElementById('lwc-tf-select');
+  if (tfSel) tfSel.value = timeframe;
+  document.querySelectorAll('[data-range]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.getAttribute('data-range') === range);
+  });
 
   // ResizeObserver (render at container's real size, no transform: scale)
   const ro = new ResizeObserver(() => {
@@ -464,6 +713,9 @@ export function initTradingChart() {
     if (found) updateOhlcHeader(found);
   });
 
+  // Drawing clicks
+  chart.subscribeClick((param) => onChartClick(param));
+
   // Auto-follow detection + "Go to latest" button
   const latestBtn = document.getElementById('lwc-latest-btn');
   chart.timeScale().subscribeVisibleLogicalRangeChange((lr) => {
@@ -471,6 +723,7 @@ export function initTradingChart() {
     const distFromEnd = bars.length - lr.to;
     autoFollow = distFromEnd <= 2;
     if (latestBtn) latestBtn.hidden = autoFollow;
+    if (drawings.length || drawPoints.length) renderDrawings();
   });
 
   on(latestBtn, 'click', () => {
@@ -530,6 +783,46 @@ export function initTradingChart() {
 
   // Timeframe, chart type, exchange
   on(document.getElementById('lwc-tf-select'), 'change', (e) => loadSymbol(symbol, e.target.value, range));
+  // Bar Replay controls
+  on(document.getElementById('lwc-replay-btn'), 'click', () => {
+    if (replayActive) exitReplay();
+    else startReplay();
+  });
+  on(document.getElementById('lwc-replay-play'), 'click', toggleReplayPlay);
+  on(document.getElementById('lwc-replay-exit'), 'click', exitReplay);
+  on(document.getElementById('lwc-replay-speed'), 'change', (e) => {
+    replaySpeed = parseFloat(e.target.value) || 1;
+    if (replayPlaying) {
+      if (replayTimer) clearInterval(replayTimer);
+      replayTimer = setInterval(advanceReplay, 800 / replaySpeed);
+    }
+  });
+  on(document.getElementById('lwc-compare-btn'), 'click', toggleCompare);
+  // Drawing tools menu
+  const toolsBtn = document.getElementById('lwc-tools-btn');
+  const toolsMenu = document.getElementById('lwc-tools-menu');
+  on(toolsBtn, 'click', (e) => {
+    e.stopPropagation();
+    const open = toolsMenu.hidden;
+    toolsMenu.hidden = !open;
+    toolsBtn.setAttribute('aria-expanded', String(open));
+  });
+  on(toolsMenu, 'click', (e) => {
+    const btn = e.target.closest('[data-draw-tool]');
+    if (!btn) return;
+    const tool = btn.getAttribute('data-draw-tool');
+    toolsMenu.hidden = true;
+    toolsBtn.setAttribute('aria-expanded', 'false');
+    if (tool === 'clear') clearDrawings();
+    else setDrawTool(tool);
+  });
+  on(document, 'keydown', (e) => {
+    if (e.key === 'Escape' && drawTool) setDrawTool(null);
+    if (toolsMenu && !toolsMenu.hidden && !e.target.closest('.lwc-dd-wrap')) {
+      toolsMenu.hidden = true;
+      toolsBtn?.setAttribute('aria-expanded', 'false');
+    }
+  });
   on(document.getElementById('lwc-type-select'), 'change', (e) => {
     chartType = e.target.value;
     createActiveSeries();
@@ -639,6 +932,8 @@ export function initTradingChart() {
 
   activeDispose = () => {
     sub?.unsubscribe?.();
+    if (replayTimer) clearInterval(replayTimer);
+    if (compareSeries) { try { chart.removeSeries(compareSeries); } catch { /* ignore */ } compareSeries = null; }
     ro.disconnect();
     cleanups.forEach((fn) => fn());
     chart?.remove();

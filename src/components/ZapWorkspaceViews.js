@@ -101,33 +101,85 @@ function renderScalper() {
   `;
 }
 
+const STRAT_PRESETS = {
+  'Bull Call Spread': {
+    legs: [['B', '25,900 CE', '₹183.50'], ['S', '26,100 CE', '₹72.20']],
+    badge: '2 Legs',
+    path: 'M16 86 L95 86 L165 24 L244 24',
+    fill: 'M16 86 L95 86 L165 24 L244 24 L244 62 L16 62 Z',
+    fillColor: 'rgba(8,153,129,0.14)',
+    stroke: '#089981',
+    stats: [['Max Profit', '+₹7,066', 'is-up'], ['Max Loss', '-₹5,934', 'is-down'], ['Breakeven', '25,991', ''], ['Margin', '₹44,418', '']],
+  },
+  'Bear Put Spread': {
+    legs: [['B', '25,700 PE', '₹168.40'], ['S', '25,500 PE', '₹78.30']],
+    badge: '2 Legs',
+    path: 'M16 24 L95 24 L165 86 L244 86',
+    fill: 'M16 24 L95 24 L165 86 L244 86 L244 62 L16 62 Z',
+    fillColor: 'rgba(8,153,129,0.14)',
+    stroke: '#089981',
+    stats: [['Max Profit', '+₹6,220', 'is-up'], ['Max Loss', '-₹5,880', 'is-down'], ['Breakeven', '25,609', ''], ['Margin', '₹65,000', '']],
+  },
+  'Straddle': {
+    legs: [['B', '25,900 CE', '₹183.50'], ['B', '25,900 PE', '₹172.10']],
+    badge: '2 Legs',
+    path: 'M16 24 L122 86 L244 24',
+    fill: 'M16 24 L122 86 L244 24 L244 62 L16 62 Z',
+    fillColor: 'rgba(239,68,68,0.10)',
+    stroke: '#ef4444',
+    stats: [['Max Profit', 'Unlimited', 'is-up'], ['Max Loss', '-₹23,100', 'is-down'], ['Breakeven', '25,544 / 26,256', ''], ['Margin', '₹1,16,000', '']],
+  },
+  'Iron Condor': {
+    legs: [['S', '25,600 PE', '₹98.20'], ['B', '25,500 PE', '₹64.10'], ['B', '26,200 CE', '₹71.40'], ['S', '26,300 CE', '₹48.60']],
+    badge: '4 Legs',
+    path: 'M16 62 L70 30 L122 30 L175 62 L205 30 L244 30 L244 62 L16 62 Z',
+    fill: 'M16 62 L70 30 L122 30 L175 62 L205 30 L244 30 L244 62 L16 62 Z',
+    fillColor: 'rgba(139,92,246,0.14)',
+    stroke: '#6b1aff',
+    stats: [['Max Profit', '+₹3,640', 'is-up'], ['Max Loss', '-₹4,360', 'is-down'], ['Breakeven', '25,614 / 26,186', ''], ['Margin', '₹52,000', '']],
+  },
+};
+
 function renderStrategyBuilder() {
   return `
-    <div class="zwv-pane">
+    <div class="zwv-pane" id="zwv-strat-pane">
       <div class="zwv-head">
-        <div><strong>Strategy Builder · Bull Call Spread</strong></div>
-        <span class="zwv-badge mono">2 Legs</span>
+        <div><strong id="zwv-strat-title">Strategy Builder · Bull Call Spread</strong></div>
+        <span class="zwv-badge mono" id="zwv-strat-badge">2 Legs</span>
       </div>
-      <div class="zwv-strat-legs mono">
-        <div class="zwv-leg"><span class="zwv-tag zwv-tag--buy">B</span> 25,900 CE · ₹183.50</div>
-        <div class="zwv-leg"><span class="zwv-tag zwv-tag--sell">S</span> 26,100 CE · ₹72.20</div>
+      <div class="zwv-strat-presets" role="group" aria-label="Strategy presets">
+        ${Object.keys(STRAT_PRESETS).map((name, i) => `<button type="button" class="zwv-preset-btn ${i === 0 ? 'is-active' : ''}" data-strat-preset="${name}">${name}</button>`).join('')}
       </div>
+      <div class="zwv-strat-legs mono" id="zwv-strat-legs"></div>
       <svg viewBox="0 0 260 110" class="zwv-payoff-svg" aria-hidden="true">
         <line x1="10" y1="62" x2="250" y2="62" stroke="#cbd5e1" stroke-dasharray="3 3"/>
-        <path d="M16 86 L95 86 L165 24 L244 24 L244 62 L16 62 Z" fill="rgba(8,153,129,0.14)"/>
-        <path d="M16 86 L95 86 L165 24 L244 24" fill="none" stroke="#089981" stroke-width="2.2"/>
-        <circle cx="122" cy="62" r="3.5" fill="#6b1aff"/>
+        <path id="zwv-payoff-fill" fill="rgba(8,153,129,0.14)"/>
+        <path id="zwv-payoff-line" fill="none" stroke="#089981" stroke-width="2.2"/>
+        <circle id="zwv-payoff-dot" cx="122" cy="62" r="3.5" fill="#6b1aff"/>
       </svg>
-      <div class="zwv-strat-stats mono">
-        <div><span>Max Profit</span><strong class="is-up">+₹7,066</strong></div>
-        <div><span>Max Loss</span><strong class="is-down">-₹5,934</strong></div>
-        <div><span>Breakeven</span><strong>25,991</strong></div>
-        <div><span>Margin</span><strong>₹44,418</strong></div>
-      </div>
+      <div class="zwv-strat-stats mono" id="zwv-strat-stats"></div>
       <button type="button" class="zwv-btn zwv-btn--brand" data-zwv-scalp="Strategy Basket">Trade All (Demo)</button>
       <div class="zwv-feedback mono" id="zwv-scalp-fb"></div>
     </div>
   `;
+}
+
+function applyStratPreset(name) {
+  const p = STRAT_PRESETS[name];
+  if (!p) return;
+  const title = document.getElementById('zwv-strat-title');
+  const badge = document.getElementById('zwv-strat-badge');
+  const legs = document.getElementById('zwv-strat-legs');
+  const stats = document.getElementById('zwv-strat-stats');
+  const line = document.getElementById('zwv-payoff-line');
+  const fill = document.getElementById('zwv-payoff-fill');
+  if (title) title.textContent = `Strategy Builder · ${name}`;
+  if (badge) badge.textContent = p.badge;
+  if (legs) legs.innerHTML = p.legs.map(([side, s, price]) => `<div class="zwv-leg"><span class="zwv-tag ${side === 'B' ? 'zwv-tag--buy' : 'zwv-tag--sell'}">${side}</span> ${s} · ${price}</div>`).join('');
+  if (stats) stats.innerHTML = p.stats.map(([label, val, cls]) => `<div><span>${label}</span><strong class="${cls}">${val}</strong></div>`).join('');
+  if (line) { line.setAttribute('d', p.path); line.setAttribute('stroke', p.stroke); }
+  if (fill) { fill.setAttribute('d', p.fill); fill.setAttribute('fill', p.fillColor); }
+  document.querySelectorAll('[data-strat-preset]').forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-strat-preset') === name));
 }
 
 function renderFourCharts() {
@@ -257,6 +309,10 @@ export function activateWorkspaceTab(tabName) {
     sideOverlay.innerHTML = renderScalper();
   } else if (tabName === 'Strategy builder') {
     sideOverlay.innerHTML = renderStrategyBuilder();
+    applyStratPreset('Bull Call Spread');
+    sideOverlay.querySelectorAll('[data-strat-preset]').forEach((b) => {
+      b.addEventListener('click', () => applyStratPreset(b.getAttribute('data-strat-preset')));
+    });
   }
 
   sideOverlay.querySelectorAll('[data-zwv-lot]').forEach((b) => {

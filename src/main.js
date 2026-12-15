@@ -18,6 +18,7 @@ import { SeamlessTrading, initSeamlessTrading } from './components/SeamlessTradi
 import { Compare } from './components/Compare.js';
 import { FinalCta } from './components/FinalCta.js';
 import { YouTubePopup, initYouTubePopup } from './components/YouTubePopup.js';
+import { CommandPalette, initCommandPalette } from './components/CommandPalette.js';
 
 function renderFrontPage() {
   const dashboardHtml = `
@@ -56,6 +57,7 @@ function renderFrontPage() {
       ${FinalCta()}
     </main>
     ${YouTubePopup()}
+    ${CommandPalette()}
   `;
 }
 
@@ -85,7 +87,10 @@ function renderApp() {
   initTickerStrip();
   initZapSidePanel();
   initDashboardTilt();
-  initTradingChart();
+  // Defer heavy chart init until the browser is idle (better LCP/Core Web Vitals)
+  const startChart = () => { initTradingChart().catch(() => {}); };
+  if (window.requestIdleCallback) window.requestIdleCallback(startChart, { timeout: 1500 });
+  else setTimeout(startChart, 300);
   // Probe the same-origin GoPocket API in the background; the feed
   // singleton stays on DemoFeed until (unless) the probe succeeds.
   initMarketFeed().catch(() => {});
@@ -94,6 +99,7 @@ function renderApp() {
   initSeamlessTrading();
   initYouTubePopup();
   initZapInsideFeatures();
+  initCommandPalette();
 }
 
 let cleanupAppBar = null;

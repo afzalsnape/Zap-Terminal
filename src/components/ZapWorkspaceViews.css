@@ -150,6 +150,36 @@
 }
 
 /* Strategy Builder */
+.zwv-strat-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.zwv-preset-btn {
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #475569;
+  font-size: 10px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.zwv-preset-btn:hover {
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.zwv-preset-btn.is-active {
+  background: #6b1aff;
+  border-color: #6b1aff;
+  color: #ffffff;
+}
+
 .zwv-strat-legs {
   display: flex;
   flex-direction: column;
