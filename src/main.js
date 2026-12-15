@@ -10,7 +10,7 @@ import { TradingChart, initTradingChart, disposeTradingChart } from './component
 import { initMarketFeed } from './feed/DataFeed.js';
 import { LogoStrip } from './components/LogoStrip.js';
 import { KeyFeatures } from './components/KeyFeatures.js';
-import { ZapInsideFeatures } from './components/ZapInsideFeatures.js';
+import { ZapInsideFeatures, initZapInsideFeatures } from './components/ZapInsideFeatures.js';
 import { WhyChooseUs } from './components/WhyChooseUs.js';
 import { UseCases, initUseCases } from './components/UseCases.js';
 import { initTerminalLiveCharts } from './components/TerminalDashboard.js';
@@ -93,6 +93,7 @@ function renderApp() {
   initTerminalLiveCharts();
   initSeamlessTrading();
   initYouTubePopup();
+  initZapInsideFeatures();
 }
 
 let cleanupAppBar = null;
