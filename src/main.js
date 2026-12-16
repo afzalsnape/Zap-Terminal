@@ -17,8 +17,11 @@ import { initTerminalLiveCharts } from './components/TerminalDashboard.js';
 import { SeamlessTrading, initSeamlessTrading } from './components/SeamlessTrading.js';
 import { Compare } from './components/Compare.js';
 import { FinalCta } from './components/FinalCta.js';
+import { FAQ, initFAQ } from './components/FAQ.js';
+import { Footer } from './components/Footer.js';
 import { YouTubePopup, initYouTubePopup } from './components/YouTubePopup.js';
 import { CommandPalette, initCommandPalette } from './components/CommandPalette.js';
+import { initIntroLoader } from './components/IntroLoader.js';
 
 function renderFrontPage() {
   const dashboardHtml = `
@@ -55,7 +58,9 @@ function renderFrontPage() {
       ${SeamlessTrading()}
       ${Compare()}
       ${FinalCta()}
+      ${FAQ()}
     </main>
+    ${Footer()}
     ${YouTubePopup()}
     ${CommandPalette()}
   `;
@@ -97,6 +102,7 @@ function renderApp() {
   initUseCases();
   initTerminalLiveCharts();
   initSeamlessTrading();
+  initFAQ();
   initYouTubePopup();
   initZapInsideFeatures();
   initCommandPalette();
@@ -104,4 +110,4 @@ function renderApp() {
 
 let cleanupAppBar = null;
 
-renderApp();
+initIntroLoader({ onComplete: renderApp });

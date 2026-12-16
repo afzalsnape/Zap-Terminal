@@ -2,7 +2,8 @@
   position: relative;
   z-index: 12;
   width: 100%;
-  padding: 18px 0 28px;
+  margin-top: 36px;
+  padding: 26px 0 30px;
   overflow: hidden;
   border-top: 1px solid rgba(var(--brand-rgb), 0.1);
   border-bottom: 1px solid rgba(255, 255, 255, 0.035);

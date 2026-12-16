@@ -29,7 +29,7 @@ export function Hero() {
         <div class="hero__header">
           ${SectionBadge('Terminal Zap by GoPocket')}
           <h1 id="hero-title" class="heading-h1 hero__title">
-            Charts, orders and insights in one fast terminal
+            Charts, Orders and Insights in One Fast Terminal
           </h1>
           <p class="section-sub hero__sub">
             Trade NSE, BSE and MCX from a single fast terminal, with charts, live depth and orders on one screen.

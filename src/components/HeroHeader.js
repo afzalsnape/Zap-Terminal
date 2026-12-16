@@ -8,7 +8,7 @@ export function HeroHeader() {
         </a>
 
         <h1 class="heading-h1 hero-left__title">
-          Charts, orders and insights in<br />one fast terminal
+          Charts, Orders and Insights in<br />One Fast Terminal
         </h1>
 
         <p class="section-sub hero-left__sub">

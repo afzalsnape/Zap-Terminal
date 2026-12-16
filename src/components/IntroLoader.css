@@ -1,0 +1,178 @@
+.intro-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #05030c;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  overflow: hidden;
+  transition: opacity 0.5s ease;
+}
+
+.intro-loader.is-fading-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-loader.is-frame-open .intro-loader__stage {
+  animation: introFrameOpen 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes introFrameOpen {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  35% {
+    transform: scale(1.07);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.94);
+    opacity: 0.45;
+  }
+}
+
+.intro-loader__backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 68% 36% at 50% 48%, rgba(107, 26, 255, 0.24) 0%, rgba(45, 14, 110, 0.14) 48%, transparent 76%),
+    radial-gradient(circle at 50% 46%, rgba(184, 146, 255, 0.12) 0%, transparent 40%);
+  pointer-events: none;
+}
+
+.intro-loader__horizon {
+  position: absolute;
+  top: 47.5%;
+  left: 6%;
+  right: 6%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(184, 146, 255, 0.22) 25%,
+    rgba(216, 197, 255, 0.45) 50%,
+    rgba(184, 146, 255, 0.22) 75%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.intro-loader__stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.intro-loader__emblem {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.intro-loader__orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.intro-loader__orbit-spin {
+  transform-origin: 70px 70px;
+  animation: introOrbitSpin 2.6s linear infinite;
+}
+
+@keyframes introOrbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.intro-loader__badge {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, rgba(139, 92, 246, 0.2), rgba(14, 10, 26, 0.92) 72%);
+  border: 1px solid rgba(184, 146, 255, 0.28);
+  box-shadow:
+    0 0 36px rgba(107, 26, 255, 0.35),
+    inset 0 0 18px rgba(184, 146, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.intro-loader__go-svg {
+  width: 50px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.45));
+}
+
+.intro-loader__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f3f1fa;
+}
+
+.intro-loader__sep {
+  color: rgba(184, 146, 255, 0.45);
+  font-weight: 400;
+}
+
+.intro-loader__progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.intro-loader__progress-track {
+  width: 120px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.intro-loader__progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--brand), var(--brand-light));
+  border-radius: 2px;
+  box-shadow: 0 0 12px rgba(var(--brand-rgb), 0.8);
+  transition: width 0.18s ease;
+}
+
+.intro-loader__pct {
+  font-size: 11px;
+  color: var(--muted);
+  min-width: 32px;
+  text-align: right;
+  letter-spacing: 0.04em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-loader__orbit-spin {
+    animation: none;
+  }
+}
